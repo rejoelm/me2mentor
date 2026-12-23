@@ -19,8 +19,9 @@ Me2Mentor: pertemuan mentor–mentee alumni SMA Unggul Del ("Kopi 30 Menit") lew
 
 ## Berkas
 
-- `assets/dasar.css`: gaya dasar yang diambil dari situs delfolks.org (warna, kerangka halaman, tombol, formulir `.isi`).
-- `assets/me2mentor.css`, `assets/me2mentor.js`: kelas dan fungsi Me2Mentor, semuanya berawalan `mm-`.
+- `merek/`: warna, huruf, komponen, ikon, dan logo Me2Mentor. Dipasang oleh skill `me2mentor-brand`; jangan diubah langsung.
+- `assets/situs.css`: gaya khusus halaman pendaftaran.
+- `assets/me2mentor.js`: fungsi halaman pendaftaran.
 - `assets/config.js`: `endpoint` (URL `/exec` Apps Script) dan `googleClientId`. Selama keduanya kosong, halaman Daftar hanya menampilkan tanggal buka.
 - `apps-script/`: backend Apps Script milik akun Del Folks. Langkah pemasangannya ada di `apps-script/README.md`.
 - `tools/uji.js`: uji backend tanpa Google, `node tools/uji.js`.
