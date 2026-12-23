@@ -10,7 +10,7 @@ Me2Mentor: pertemuan mentor–mentee alumni SMA Unggul Del ("Kopi 30 Menit") lew
 
 | Alamat | Berkas | Isi |
 | --- | --- | --- |
-| `/` | `index.html` | Tentang: cara kerja, untuk siapa, sepuluh bidang, aturan singkat |
+| `/` | `index.html` | Tentang: cara kerja, sepuluh bidang, aturan singkat |
 | `/daftar` | `daftar.html` | Masuk dengan Google, profil mentor, status verifikasi, antrean verifikator |
 | `/kode-etik` | `kode-etik.html` | Kode etik |
 | `/privasi` | `privasi.html` | Pemberitahuan privasi |
@@ -19,7 +19,10 @@ Me2Mentor: pertemuan mentor–mentee alumni SMA Unggul Del ("Kopi 30 Menit") lew
 
 ## Berkas
 
-- `merek/`: warna, huruf, komponen, ikon, dan logo Me2Mentor. Dipasang oleh skill `me2mentor-brand`; jangan diubah langsung.
+- `BRAND.md`: panduan merek bergambar.
+- `.claude/skills/me2mentor-brand/`: skill merek untuk asisten AI, sumber dari `merek/` dan `icons/`.
+- `AGENTS.md`, `CLAUDE.md`: petunjuk repo untuk asisten AI.
+- `merek/`: warna, huruf, komponen, ikon, dan logo. Dipasang oleh skill; jangan diubah langsung.
 - `assets/situs.css`: gaya khusus halaman pendaftaran.
 - `assets/me2mentor.js`: fungsi halaman pendaftaran.
 - `assets/config.js`: `endpoint` (URL `/exec` Apps Script) dan `googleClientId`. Selama keduanya kosong, halaman Daftar hanya menampilkan tanggal buka.

@@ -1,0 +1,84 @@
+/* Me2Mentor: token. Dirakit dari design system; jangan diubah dengan tangan. */
+@font-face{font-family:"Outfit";src:url("font/Outfit.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Plus Jakarta Sans";src:url("font/PlusJakartaSans.woff2") format("woff2");font-weight:200 800;font-style:normal;font-display:swap}
+:root{
+  color-scheme:light;
+  --latar:#ffffff;
+  --latar-2:#f4f2f8;
+  --permukaan:#ffffff;
+  --tinta:#1d1233;
+  --tinta-2:#55496b;
+  --garis:#dcd6e6;
+  --kendali:#7f7494;
+  --aksi:var(--tinta);
+  --pada-aksi:#ffffff;
+  --aksi-tekan:#3a2b57;
+  --mentee:#007cc2;
+  --mentee-lembut:#e2edf6;
+  --mentee-teks:#0a5f98;
+  --mentor:#6c2993;
+  --mentor-lembut:#efe4f5;
+  --mentor-teks:#6c2993;
+  --sukses:#256445;
+  --sukses-lembut:#dfeee5;
+  --peringatan:#7a4e08;
+  --peringatan-lembut:#f8edd6;
+  --galat:#a8342a;
+  --galat-lembut:#f8e5e2;
+  --fokus:#0073b5;
+  --angkat-1:0 1px 2px rgba(29,18,51,0.06), 0 6px 20px rgba(29,18,51,0.06);
+  --angkat-2:0 2px 6px rgba(29,18,51,0.08), 0 24px 60px rgba(29,18,51,0.18);
+  --ruang-1:0.25rem;
+  --ruang-2:0.5rem;
+  --ruang-3:0.75rem;
+  --ruang-4:1rem;
+  --ruang-5:1.5rem;
+  --ruang-6:2rem;
+  --ruang-7:3rem;
+  --ruang-8:5rem;
+  --radius-s:8px;
+  --radius-m:12px;
+  --radius-l:28px;
+  --radius-penuh:999px;
+  --font-judul:"Outfit", "Avenir Next", system-ui, sans-serif;
+  --font-teks:"Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  color-scheme:dark;
+  --latar:#150d26;
+  --latar-2:#1f1534;
+  --permukaan:#291d42;
+  --tinta:#f5f2fa;
+  --tinta-2:#c3b9d4;
+  --garis:#3d2f5a;
+  --kendali:#9486b0;
+  --aksi:var(--tinta);
+  --pada-aksi:#1d1233;
+  --aksi-tekan:#d5cbe3;
+  --mentee:#4db4ec;
+  --mentee-lembut:#14344c;
+  --mentee-teks:#9bd6f7;
+  --mentor:#b98ae0;
+  --mentor-lembut:#40255c;
+  --mentor-teks:#dcc2f3;
+  --sukses:#86d6ac;
+  --sukses-lembut:#173b2a;
+  --peringatan:#f2c56b;
+  --peringatan-lembut:#41300f;
+  --galat:#f5a59b;
+  --galat-lembut:#4a1d18;
+  --fokus:#4db4ec;
+  --angkat-1:0 1px 2px rgba(0,0,0,0.4);
+  --angkat-2:0 24px 60px rgba(0,0,0,0.6);
+}}
+.tampil{font-family:var(--font-judul);font-size:3.5rem;line-height:1.05;font-weight:600;letter-spacing:-0.025em}
+.judul-1{font-family:var(--font-judul);font-size:2.5rem;line-height:1.1;font-weight:600;letter-spacing:-0.02em}
+.judul-2{font-family:var(--font-judul);font-size:1.75rem;line-height:1.2;font-weight:600;letter-spacing:-0.012em}
+.judul-3{font-family:var(--font-judul);font-size:1.375rem;line-height:1.3;font-weight:600;letter-spacing:-0.005em}
+.pengantar{font-family:var(--font-teks);font-size:1.25rem;line-height:1.5;font-weight:400;letter-spacing:0em}
+.isi{font-family:var(--font-teks);font-size:1.0625rem;line-height:1.6;font-weight:400;letter-spacing:0em}
+.isi-tegas{font-family:var(--font-teks);font-size:1.0625rem;line-height:1.6;font-weight:600;letter-spacing:0em}
+.label{font-family:var(--font-teks);font-size:0.9375rem;line-height:1.35;font-weight:600;letter-spacing:0em}
+.keterangan{font-family:var(--font-teks);font-size:0.8125rem;line-height:1.5;font-weight:500;letter-spacing:0.01em}
+.mungil{font-family:var(--font-teks);font-size:0.6875rem;line-height:1.4;font-weight:600;letter-spacing:0.02em}
+@media (max-width:40rem){.tampil{font-size:2.5rem;line-height:1.1;letter-spacing:-0.02em}.judul-1{font-size:2rem;line-height:1.15;letter-spacing:-0.015em}}
