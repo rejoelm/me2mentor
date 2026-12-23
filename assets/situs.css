@@ -1,0 +1,20 @@
+/* Me2Mentor: gaya khusus halaman pendaftaran. Dasarnya di /merek/. */
+.daftar{display:grid;gap:var(--ruang-5);padding-bottom:var(--ruang-7)}
+.daftar>*{min-width:0;width:100%;max-width:40rem}
+.daftar .pembuka{padding-bottom:0}
+.masuk,#v-status{display:grid;gap:var(--ruang-4);justify-items:start}
+#v-status>.pesan,#v-status>.kartu{width:100%;max-width:40rem}
+#v-form .babak:first-of-type{margin-top:var(--ruang-6)}
+#v-form>.aksi-grup{margin-top:var(--ruang-6)}
+#v-antrean{margin-top:var(--ruang-7)}
+.akun{display:flex;align-items:center;gap:var(--ruang-3)}
+.akun .tombol{margin-left:auto}
+.akun-teks{display:grid;min-width:0;line-height:1.4}
+.akun-teks span{color:var(--tinta-2);font-size:.8125rem;overflow-wrap:anywhere}
+.kartu-mentor .bidang{list-style:none;margin:0}
+.konfirmasi{display:grid;gap:var(--ruang-4);max-width:40rem;padding:var(--ruang-4);border-radius:var(--radius-m);background:var(--galat-lembut)}
+.slot-daftar,.antrean{list-style:none;margin:0;padding:0;display:grid;gap:var(--ruang-3)}
+.mm-slot{display:flex;flex-wrap:wrap;align-items:center;gap:var(--ruang-2)}
+.mm-slot .isian{width:auto}
+.mm-antre{display:grid;gap:var(--ruang-3);padding:var(--ruang-4);border-radius:var(--radius-m);background:var(--latar-2)}
+.antre-id{display:grid;gap:2px}

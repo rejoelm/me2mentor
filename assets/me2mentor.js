@@ -44,6 +44,12 @@
     if (teks != null) n.textContent = teks;
     return n;
   }
+  function ikon(nama, kecil) {
+    var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), u = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+    s.setAttribute('class', kecil ? 'ikon kecil' : 'ikon'); s.setAttribute('aria-hidden', 'true');
+    u.setAttribute('href', '/merek/ikon.svg#' + nama); s.appendChild(u); return s;
+  }
+  var IKON_BIDANG = ['kuliah', 'luar-negeri', 'karier-pertama', 'pindah-karier', 'kedokteran', 'teknik', 'pemerintahan', 'wirausaha', 'riset', 'merantau'];
   function angkatan(y) { return ROMAWI[Number(y) - 2015] || String(Number(y) - 2014); }
   function jamTampil(s) { return String(s || '').replace(':', '.'); }
   function zonaLabel(tz) { return ZONA_ID[tz] || String(tz || '').replace(/_/g, ' '); }
@@ -64,8 +70,8 @@
     var d = new Date(iso);
     return isNaN(d) ? '' : d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
   }
-  function galat(pesan) { var g = $('mm-galat'); g.textContent = pesan; g.hidden = !pesan; if (pesan) info(''); }
-  function info(pesan) { var g = $('mm-info'); g.textContent = pesan; g.hidden = !pesan; if (pesan) g.tabIndex = -1; }
+  function galat(pesan) { var g = $('mm-galat'); g.lastElementChild.textContent = pesan; g.hidden = !pesan; if (pesan) info(''); }
+  function info(pesan) { var g = $('mm-info'); g.lastElementChild.textContent = pesan; g.hidden = !pesan; if (pesan) g.tabIndex = -1; }
   function tampil(ids) {
     ['v-masuk', 'v-memuat', 'v-status', 'v-form'].forEach(function (id) { $(id).hidden = ids.indexOf(id) < 0; });
   }
@@ -180,7 +186,10 @@
   function gambarStatus() {
     var a = st.saya.anggota, m = st.saya.mentor || {};
     var box = $('mm-status');
+    var rupa = { terverifikasi: ['sukses', 'setuju'], ditolak: ['galat', 'perhatian'] }[a.status] || ['peringatan', 'batas-waktu'];
     box.setAttribute('data-status', a.status);
+    box.className = 'pesan ' + rupa[0];
+    box.replaceChild(ikon(rupa[1]), box.firstElementChild);
     var h = $('mm-status-h'), p = $('mm-status-p');
     var buka = K.pencocokan || '1 Februari 2027';
     if (a.status === 'terverifikasi') {
@@ -201,25 +210,25 @@
 
   function gambarKartu(kartu, a, m) {
     kartu.replaceChildren();
-    var kepala = buat('div', 'mm-kartu-kepala');
-    var av = buat('span', 'mm-avatar');
+    var kepala = buat('div', 'atas');
+    var av = buat('span', 'lengkung mentor');
     av.setAttribute('aria-hidden', 'true');
     avatar(av, a.nama, m.tampilFoto ? (m.foto || st.profil.foto) : '');
-    var id = buat('div', 'mm-kartu-id');
-    id.appendChild(buat('h3', '', a.nama));
-    id.appendChild(buat('p', 'mm-meta', 'Angkatan ' + angkatan(a.tahunLulus) + ' · lulus ' + a.tahunLulus));
-    id.appendChild(buat('p', 'mm-meta', [m.pekerjaan, m.institusi].filter(Boolean).join(' · ')));
-    id.appendChild(buat('p', 'mm-meta', [m.kota, m.negara].filter(Boolean).join(', ')));
+    var id = buat('div', 'nama');
+    id.appendChild(buat('h3', 'judul-3', a.nama));
+    id.appendChild(buat('p', 'keterangan redup', 'Angkatan ' + angkatan(a.tahunLulus) + ' · lulus ' + a.tahunLulus));
+    id.appendChild(buat('p', 'keterangan redup', [m.pekerjaan, m.institusi].filter(Boolean).join(' · ')));
+    id.appendChild(buat('p', 'keterangan redup', [m.kota, m.negara].filter(Boolean).join(', ')));
     kepala.appendChild(av); kepala.appendChild(id);
     kartu.appendChild(kepala);
 
-    var chips = buat('ul', 'mm-chips');
+    var chips = buat('ul', 'bidang label');
     chips.setAttribute('aria-label', 'Bidang');
-    (m.bidang || []).forEach(function (b) { chips.appendChild(buat('li', 'mm-chip', b)); });
+    (m.bidang || []).forEach(function (b) { var li = buat('li', 'baris-ikon'); li.appendChild(ikon(IKON_BIDANG[BIDANG.indexOf(b)] || 'riset')); li.appendChild(document.createTextNode(b)); chips.appendChild(li); });
     kartu.appendChild(chips);
 
-    if (m.bisaBantu) kartu.appendChild(buat('p', 'mm-bantu', 'Saya bisa bantu soal ' + m.bisaBantu.replace(/^saya bisa bantu soal\s*/i, '').replace(/^[.…\s]+/, '')));
-    var dl = buat('dl', 'mm-rinci');
+    if (m.bisaBantu) kartu.appendChild(buat('p', 'isi', 'Saya bisa bantu soal ' + m.bisaBantu.replace(/^saya bisa bantu soal\s*/i, '').replace(/^[.…\s]+/, '')));
+    var dl = buat('dl', 'rinci');
     function baris(dt, dd) { if (!dd) return; dl.appendChild(buat('dt', '', dt)); dl.appendChild(buat('dd', '', dd)); }
     baris('Jalur', m.jalur);
     baris('Waktu kosong', (m.ketersediaan || []).map(function (s) {
@@ -261,11 +270,11 @@
 
     var bid = $('mm-bidang');
     BIDANG.forEach(function (b, i) {
-      var lab = buat('label', 'pil');
+      var lab = buat('label', 'pilihan');
       lab.setAttribute('for', 'bidang-' + i);
       var inp = document.createElement('input');
       inp.type = 'checkbox'; inp.name = 'bidang'; inp.id = 'bidang-' + i; inp.value = b;
-      lab.appendChild(inp); lab.appendChild(buat('span', '', b));
+      lab.appendChild(inp); lab.appendChild(ikon(IKON_BIDANG[i], true)); lab.appendChild(buat('span', '', b));
       bid.appendChild(lab);
     });
     bid.addEventListener('change', hitungBidang);
@@ -273,7 +282,7 @@
     var kuo = $('mm-kuota');
     kuo.setAttribute('role', 'radiogroup');
     [1, 2, 3, 4].forEach(function (n) {
-      var lab = buat('label', 'pil');
+      var lab = buat('label', 'pilihan');
       lab.setAttribute('for', 'kuota-' + n);
       var inp = document.createElement('input');
       inp.type = 'radio'; inp.name = 'kuota'; inp.id = 'kuota-' + n; inp.value = String(n);
@@ -292,7 +301,6 @@
     var cek = form.querySelectorAll('input[name=bidang]:checked').length;
     Array.prototype.forEach.call(form.querySelectorAll('input[name=bidang]'), function (i) {
       i.disabled = !i.checked && cek >= MAKS_BIDANG;
-      i.parentNode.classList.toggle('mati', i.disabled);
     });
     $('mm-bidang-hitung').textContent = cek ? cek + ' dari ' + MAKS_BIDANG + ' dipilih.' : '';
     if (cek) bersihkan('bidang');
@@ -311,14 +319,14 @@
     var daftar = $('mm-slot');
     if (daftar.children.length >= MAKS_SLOT) return;
     var li = buat('li', 'mm-slot');
-    var hari = document.createElement('select'); hari.className = 'mm-hari';
+    var hari = document.createElement('select'); hari.className = 'isian mm-hari';
     HARI.forEach(function (h, i) { var o = document.createElement('option'); o.value = String(i + 1); o.textContent = h; hari.appendChild(o); });
     hari.value = String(s.hari);
-    var mulai = document.createElement('select'); mulai.className = 'mm-mulai';
+    var mulai = document.createElement('select'); mulai.className = 'isian mm-mulai';
     opsiJam(mulai, 0, 23 * 60 + 30, s.mulai);
-    var selesai = document.createElement('select'); selesai.className = 'mm-selesai';
+    var selesai = document.createElement('select'); selesai.className = 'isian mm-selesai';
     opsiJam(selesai, 30, 24 * 60, s.selesai);
-    var hapus = buat('button', 'mm-slot-hapus', 'Hapus');
+    var hapus = buat('button', 'tombol tenang', 'Hapus');
     hapus.type = 'button';
     function label() {
       hari.setAttribute('aria-label', 'Hari');
@@ -471,7 +479,7 @@
       if (!res.ok) {
         (res.kolom || []).forEach(function (k) { tandai(k); });
         var g = $('mm-form-galat');
-        g.textContent = res.pesan || 'Profil belum tersimpan. Periksa isian lalu simpan lagi.';
+        g.lastElementChild.textContent = res.pesan || 'Profil belum tersimpan. Periksa isian lalu simpan lagi.';
         g.hidden = false;
         if (res.kolom && res.kolom.length) fokus(elFokus(res.kolom[0])); else { g.tabIndex = -1; fokus(g); }
         return;
@@ -483,7 +491,7 @@
     }).catch(function (e) {
       if (e && e.message === 'login') return;
       var g = $('mm-form-galat');
-      g.textContent = 'Profil belum terkirim. Periksa koneksi internet lalu tekan simpan lagi.';
+      g.lastElementChild.textContent = 'Profil belum terkirim. Periksa koneksi internet lalu tekan simpan lagi.';
       g.hidden = false;
     }).then(function () { btn.disabled = false; btn.textContent = label; });
   });
@@ -514,33 +522,33 @@
       : 'Anda verifikator ' + r.angkatan.map(function (y) { return 'Angkatan ' + angkatan(y) + ' (lulus ' + y + ')'; }).join(', ') + '. Mohon diputuskan paling lambat 3 hari sejak pendaftaran.';
     var ul = $('mm-antrean');
     ul.replaceChildren();
-    if (!res.daftar.length) ul.appendChild(buat('li', 'mm-kosong', 'Tidak ada pendaftar yang menunggu verifikasi.'));
+    if (!res.daftar.length) ul.appendChild(buat('li', 'redup mm-kosong', 'Tidak ada pendaftar yang menunggu verifikasi.'));
     res.daftar.forEach(function (x) {
       var li = buat('li', 'mm-antre');
-      var kiri = buat('div', 'mm-antre-id');
+      var kiri = buat('div', 'antre-id');
       kiri.appendChild(buat('b', '', x.nama));
-      kiri.appendChild(buat('span', 'mm-meta', 'Angkatan ' + x.angkatan + ' · lulus ' + x.tahunLulus + ' · mendaftar ' + tanggal(x.dibuat)));
-      kiri.appendChild(buat('span', 'mm-meta', [x.pekerjaan, x.institusi].filter(Boolean).join(' · ') + ' · ' + [x.kota, x.negara].filter(Boolean).join(', ')));
-      kiri.appendChild(buat('span', 'mm-meta mm-email', x.email));
+      kiri.appendChild(buat('span', 'keterangan redup', 'Angkatan ' + x.angkatan + ' · lulus ' + x.tahunLulus + ' · mendaftar ' + tanggal(x.dibuat)));
+      kiri.appendChild(buat('span', 'keterangan redup', [x.pekerjaan, x.institusi].filter(Boolean).join(' · ') + ' · ' + [x.kota, x.negara].filter(Boolean).join(', ')));
+      kiri.appendChild(buat('span', 'keterangan redup', x.email));
       li.appendChild(kiri);
 
-      var aksi = buat('div', 'mm-antre-aksi');
-      var setuju = buat('button', 'btn kecil', 'Setujui'); setuju.type = 'button';
+      var aksi = buat('div', 'aksi-grup');
+      var setuju = buat('button', 'tombol', 'Setujui'); setuju.type = 'button';
       setuju.setAttribute('aria-label', 'Setujui ' + x.nama);
-      var tolak = buat('button', 'btn ghost kecil', 'Tolak'); tolak.type = 'button';
+      var tolak = buat('button', 'tombol kedua', 'Tolak'); tolak.type = 'button';
       tolak.setAttribute('aria-label', 'Tolak ' + x.nama);
       aksi.appendChild(setuju); aksi.appendChild(tolak);
       li.appendChild(aksi);
 
-      var formTolak = buat('div', 'mm-tolak'); formTolak.hidden = true;
+      var formTolak = buat('div', 'kolom'); formTolak.hidden = true;
       var idAlasan = 'alasan-' + Math.random().toString(36).slice(2, 8);
       var lab = buat('label', '', 'Alasan singkat (dikirim ke pendaftar)'); lab.setAttribute('for', idAlasan);
-      var inp = document.createElement('input'); inp.type = 'text'; inp.id = idAlasan; inp.maxLength = 200;
-      var kirim = buat('button', 'btn bahaya kecil', 'Kirim penolakan'); kirim.type = 'button';
-      var batal = buat('button', 'btn ghost kecil', 'Batal'); batal.type = 'button';
+      var inp = document.createElement('input'); inp.type = 'text'; inp.className = 'isian'; inp.id = idAlasan; inp.maxLength = 200;
+      var kirim = buat('button', 'tombol', 'Kirim penolakan'); kirim.type = 'button';
+      var batal = buat('button', 'tombol kedua', 'Batal'); batal.type = 'button';
       var gl = buat('p', 'galat'); gl.hidden = true;
       formTolak.appendChild(lab); formTolak.appendChild(inp); formTolak.appendChild(gl);
-      var ak = buat('div', 'mm-antre-aksi'); ak.appendChild(kirim); ak.appendChild(batal); formTolak.appendChild(ak);
+      var ak = buat('div', 'aksi-grup'); ak.appendChild(kirim); ak.appendChild(batal); formTolak.appendChild(ak);
       li.appendChild(formTolak);
 
       function putuskan(keputusan, alasan, tombol) {

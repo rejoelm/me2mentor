@@ -4,95 +4,83 @@
 <meta charset="utf-8">
 <script>/* alamat bersih: /daftar.html → /daftar */(function(){var p=location.pathname,c=p.replace(/(\.html)+$/,"").replace(/\/index$/,"/");if(c!==p)history.replaceState(null,"",c+location.search+location.hash)})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Me2Mentor — Kopi 30 Menit alumni Del Folks</title>
-<meta name="description" content="Kopi 30 Menit dengan alumni SMA Unggul Del yang sudah melewati jalan yang sama. Satu sesi Google Meet untuk satu keputusan.">
-<meta property="og:title" content="Me2Mentor — Kopi 30 Menit alumni Del Folks"><meta property="og:description" content="Kopi 30 Menit dengan alumni SMA Unggul Del yang sudah melewati jalan yang sama. Satu sesi Google Meet untuk satu keputusan."><meta property="og:type" content="website"><meta property="og:image" content="https://me2mentor.delfolks.org/assets/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/favicon.ico" sizes="48x48">
-<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<title>Me2Mentor · Kopi 30 menit alumni Del</title>
+<meta name="description" content="Ngobrol 30 menit dengan alumni SMA Unggul Del yang sudah melewati jalan yang sama.">
+<meta property="og:title" content="Me2Mentor · Kopi 30 menit alumni Del">
+<meta property="og:image" content="https://me2mentor.delfolks.org/merek/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#150d26" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/merek/logo/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<meta name="theme-color" content="#007cc2">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/dasar.css?v=20261221">
-<link rel="stylesheet" href="/assets/me2mentor.css?v=20261221">
+<link rel="preload" href="/merek/font/PlusJakartaSans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/merek/token.css?v=20261224">
+<link rel="stylesheet" href="/merek/komponen.css?v=20261224">
+<link rel="stylesheet" href="/assets/situs.css?v=20261224">
 </head>
 <body>
-<header class="topbar"><div class="in">
-  <a class="brand" href="/" aria-label="Me2Mentor oleh Del Folks, halaman utama"><img src="/assets/mark.svg" alt=""><span>Me2Mentor</span><small class="mm-oleh">oleh Del Folks</small></a>
-  <nav class="nav" aria-label="Utama">
+<a class="lompat" href="#isi">Langsung ke isi</a>
+<header class="bilah"><div class="wadah">
+  <a class="merek" href="/" aria-label="Me2Mentor, halaman utama"><picture>
+    <source srcset="/merek/logo/logo-kecil-latar-gelap.svg" media="(prefers-color-scheme: dark)">
+    <img src="/merek/logo/logo-kecil.svg" alt="" width="198" height="28"></picture></a>
+  <nav class="menu" aria-label="Utama">
     <a href="/" aria-current="page">Tentang</a>
     <a href="/daftar">Daftar jadi mentor</a>
     <a href="/kode-etik">Kode etik</a>
     <a href="/privasi">Privasi</a>
-    <a href="https://delfolks.org/" class="mm-luar">delfolks.org</a>
   </nav>
 </div></header>
-
-<main class="prose mm">
-  <section class="mm-hero" aria-labelledby="mm-judul">
-    <p class="mm-tahap"><span class="mm-titik" aria-hidden="true"></span>Tahap 1 · Pendaftaran mentor</p>
-    <h1 id="mm-judul">Me2Mentor</h1>
-    <p class="lead">Kopi 30 Menit dengan alumni Del yang sudah melewati jalan yang sama. Satu sesi Google Meet untuk satu keputusan: kuliah, beasiswa, pekerjaan pertama, pindah karier, atau merantau.</p>
-    <ol class="mm-langkah">
-      <li><b>Mentor mendaftar</b><span>Isi profil dan jadwal kosong. Perwakilan angkatan memverifikasi paling lambat 3 hari.</span></li>
-      <li><b>Mentee mencari</b><span>Pilih mentor dan slotnya, atau pasang kebutuhan di Papan Kebutuhan tanpa nama.</span></li>
-      <li><b>Keduanya setuju</b><span>Undangan Google Meet masuk ke Google Calendar dan Gmail kalian berdua.</span></li>
+<main id="isi">
+  <section class="wadah pembuka"><div class="kata">
+    <h1 class="tampil">Satu kopi, satu keputusan.</h1>
+    <p class="pengantar">Ngobrol 30 menit lewat Google Meet dengan alumni SMA Unggul Del yang sudah melewati jalan yang sama.</p>
+    <div class="aksi-grup"><a class="tombol" href="/daftar">Daftar jadi mentor</a><a class="tombol tenang" href="/daftar?demo">Lihat contoh tampilan</a></div>
+    <p class="keterangan redup">Pendaftaran mentor dibuka <span class="k-dibuka">4 Januari 2027</span>. Mentee mulai <span class="k-pencocokan">1 Februari 2027</span>.</p>
+  </div><img class="seni" src="/merek/logo/seni-lengkung.svg" alt="" width="464" height="256"></section>
+  <section class="bagian lain"><div class="wadah">
+    <h2 class="judul-2">Dari pertanyaan ke jadwal</h2>
+    <ol class="langkah">
+      <li><svg class="ikon" aria-hidden="true"><use href="/merek/ikon.svg#jadwal"/></svg><h3 class="judul-3">Mentor mendaftar</h3><p>Isi profil dan waktu kosong. Perwakilan angkatan memverifikasi paling lambat 3 hari.</p></li>
+      <li><svg class="ikon" aria-hidden="true"><use href="/merek/ikon.svg#cari"/></svg><h3 class="judul-3">Mentee mencari</h3><p>Pilih mentor dan jamnya, atau pasang kebutuhan di Papan Kebutuhan tanpa nama.</p></li>
+      <li><svg class="ikon" aria-hidden="true"><use href="/merek/ikon.svg#pasangan"/></svg><h3 class="judul-3">Keduanya setuju</h3><p>Undangan Google Meet masuk ke kalender kalian berdua.</p></li>
     </ol>
-    <p class="mm-cta"><a class="btn" href="/daftar">Daftar jadi mentor</a> <a class="btn ghost" href="/daftar?demo">Lihat contoh tampilan</a></p>
-    <p class="mm-jadwal">Pendaftaran mentor dibuka <b class="k-dibuka">4 Januari 2027</b>. Pendaftaran mentee dan pencocokan dibuka <b class="k-pencocokan">1 Februari 2027</b>.</p>
-  </section>
-
-  <section class="mm-bagian" aria-labelledby="siapa-h">
-    <h2 id="siapa-h">Untuk siapa</h2>
-    <div class="mm-dua">
-      <div class="mm-peran">
-        <h3>Mentor</h3>
-        <p>Alumni SMA Unggul Del yang sudah diverifikasi perwakilan angkatannya. Anda menentukan sendiri waktu kosong dan kuota, 1 sampai 4 sesi per bulan, dan tetap menyetujui setiap permintaan.</p>
-      </div>
-      <div class="mm-peran">
-        <h3>Mentee</h3>
-        <p>Alumni yang butuh arahan untuk satu keputusan, termasuk yang baru lulus dan masih kuliah. Pendaftaran mentee dibuka <span class="k-pencocokan">1 Februari 2027</span>.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="mm-bagian" aria-labelledby="bidang-h">
-    <h2 id="bidang-h">Sepuluh bidang</h2>
-    <p>Mentor memilih 1 sampai 3 bidang. Mentee memilih bidang yang sama saat memasang kebutuhan, sehingga sistem bisa menyarankan pasangan yang cocok.</p>
-    <ul class="mm-chips besar">
-      <li class="mm-chip">Kuliah S1 di dalam negeri</li>
-      <li class="mm-chip">Studi lanjut dan beasiswa luar negeri</li>
-      <li class="mm-chip">Karier pertama (CV dan wawancara)</li>
-      <li class="mm-chip">Pindah karier</li>
-      <li class="mm-chip">Kedokteran dan kesehatan</li>
-      <li class="mm-chip">Teknik dan teknologi</li>
-      <li class="mm-chip">Pemerintahan, ASN, dan BUMN</li>
-      <li class="mm-chip">Wirausaha dan startup</li>
-      <li class="mm-chip">Riset dan akademik</li>
-      <li class="mm-chip">Merantau dan hidup di kota atau negara baru</li>
+  </div></section>
+  <section class="bagian"><div class="wadah">
+    <h2 class="judul-2">Sepuluh bidang</h2>
+    <ul class="daftar-bidang">
+      <li><svg class="ikon" aria-hidden="true"><use href="/merek/ikon.svg#kuliah"/></svg>Kuliah S1 di dalam negeri</li>
+      <li><svg class="ikon" aria-hidden="true"><use href="/merek/ikon.svg#luar-negeri"/></svg>Studi lanjut dan beasiswa luar negeri</li>
+      <li><svg class="ikon" aria-hidden="true"><use href="/merek/ikon.svg#karier-pertama"/></svg>Karier pertama (CV dan wawancara)</li>
+      <li><svg class="ikon" aria-hidden="true"><use href="/merek/ikon.svg#pindah-karier"/></svg>Pindah karier</li>
+      <li><svg class="ikon" aria-hidden="true"><use href="/merek/ikon.svg#kedokteran"/></svg>Kedokteran dan kesehatan</li>
+      <li><svg class="ikon" aria-hidden="true"><use href="/merek/ikon.svg#teknik"/></svg>Teknik dan teknologi</li>
+      <li><svg class="ikon" aria-hidden="true"><use href="/merek/ikon.svg#pemerintahan"/></svg>Pemerintahan, ASN, dan BUMN</li>
+      <li><svg class="ikon" aria-hidden="true"><use href="/merek/ikon.svg#wirausaha"/></svg>Wirausaha dan startup</li>
+      <li><svg class="ikon" aria-hidden="true"><use href="/merek/ikon.svg#riset"/></svg>Riset dan akademik</li>
+      <li><svg class="ikon" aria-hidden="true"><use href="/merek/ikon.svg#merantau"/></svg>Merantau dan hidup di kota atau negara baru</li>
     </ul>
-  </section>
-
-  <section class="mm-bagian" aria-labelledby="aturan-h">
-    <h2 id="aturan-h">Aturan singkat</h2>
+  </div></section>
+  <section class="bagian lain"><div class="wadah">
+    <h2 class="judul-2">Aturan singkat</h2>
+    <div class="bacaan">
     <ul>
       <li>Sesi gratis. Tidak boleh berjualan, merekrut, atau menjanjikan pekerjaan.</li>
-      <li>Permintaan yang tidak dijawab dalam 72 jam kedaluwarsa dengan pesan netral, dan mentee diarahkan ke mentor lain.</li>
-      <li>Batal paling lambat 24 jam sebelum sesi. Dua kali tidak hadir tanpa kabar berarti akun dibekukan dari Me2Mentor selama 60 hari.</li>
-      <li>Umpan balik setelah sesi bersifat privat untuk pengelola; tidak ada rating publik untuk mentor.</li>
-    </ul>
-    <p>Rincian lengkap ada di <a href="/kode-etik">kode etik</a> dan <a href="/privasi">pemberitahuan privasi</a>.</p>
-  </section>
+      <li>Permintaan yang tidak dijawab dalam 72 jam kedaluwarsa, dan mentee diarahkan ke mentor lain.</li>
+      <li>Batal paling lambat 24 jam sebelum sesi.</li>
+      <li>Umpan balik hanya dibaca pengelola. Mentor tidak punya rating publik.</li>
+    </ul></div>
+  </div></section>
 </main>
-
-<footer><div class="in">
-  <span>Me2Mentor · program alumni <a href="https://delfolks.org/">Del Folks</a></span>
+<footer class="kaki"><div class="wadah">
+  <span>Me2Mentor, program alumni <a href="https://delfolks.org/">Del Folks</a></span>
   <a href="/kode-etik">Kode etik</a>
   <a href="/privasi">Privasi</a>
   <a href="https://wa.me/6282213482048" target="_blank" rel="noopener">Narahubung: Rejoel Siagian (WhatsApp)</a>
 </div></footer>
-
 <script src="/assets/config.js?v=20261221"></script>
 <script>(function(){var K=window.ME2MENTOR||{};document.querySelectorAll(".k-dibuka").forEach(function(n){if(K.dibuka)n.textContent=K.dibuka});document.querySelectorAll(".k-pencocokan").forEach(function(n){if(K.pencocokan)n.textContent=K.pencocokan})})()</script>
 </body>

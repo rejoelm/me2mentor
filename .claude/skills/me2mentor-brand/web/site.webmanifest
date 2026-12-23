@@ -1,0 +1,28 @@
+{
+ "name": "Me2Mentor",
+ "short_name": "Me2Mentor",
+ "lang": "id",
+ "description": "Satu kopi, 30 menit, satu keputusan. Mentoring alumni SMA Unggul Del.",
+ "icons": [
+  {
+   "src": "/icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "/icons/maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "theme_color": "#ffffff",
+ "background_color": "#ffffff",
+ "display": "standalone",
+ "start_url": "/"
+}
