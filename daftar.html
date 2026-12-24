@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <script>/* alamat bersih: /daftar.html → /daftar */(function(){var p=location.pathname,c=p.replace(/(\.html)+$/,"").replace(/\/index$/,"/");if(c!==p)history.replaceState(null,"",c+location.search+location.hash)})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Daftar jadi mentor · Me2Mentor</title>
-<meta name="description" content="Masuk dengan Google dan daftar jadi mentor Me2Mentor.">
-<meta property="og:title" content="Daftar jadi mentor · Me2Mentor">
+<title>Daftar · Me2Mentor</title>
+<meta name="description" content="Satu akun alumni Del untuk mencari mentor, menjadi mentor, atau keduanya.">
+<meta property="og:title" content="Daftar · Me2Mentor">
 <meta property="og:image" content="https://me2mentor.delfolks.org/merek/og.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -17,9 +17,9 @@
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="/merek/font/PlusJakartaSans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/merek/token.css?v=20261224">
-<link rel="stylesheet" href="/merek/komponen.css?v=20261224">
-<link rel="stylesheet" href="/assets/situs.css?v=20261224">
+<link rel="stylesheet" href="/merek/token.css?v=20261225">
+<link rel="stylesheet" href="/merek/komponen.css?v=20261225">
+<link rel="stylesheet" href="/assets/situs.css?v=20261225">
 </head>
 <body>
 <a class="lompat" href="#isi">Langsung ke isi</a>
@@ -29,7 +29,7 @@
     <img src="/merek/logo/logo-kecil.svg" alt="" width="198" height="28"></picture></a>
   <nav class="menu" aria-label="Utama">
     <a href="/">Tentang</a>
-    <a href="/daftar" aria-current="page">Daftar jadi mentor</a>
+    <a href="/daftar" aria-current="page">Daftar</a>
     <a href="/kode-etik">Kode etik</a>
     <a href="/privasi">Privasi</a>
   </nav>
@@ -37,9 +37,9 @@
 <main id="isi">
 <div class="wadah daftar">
   <section class="pembuka" aria-labelledby="mm-judul">
-    <h1 class="judul-1" id="mm-judul">Daftar jadi mentor</h1>
-    <p class="pengantar">Masuk dengan akun Google, isi profil dan waktu kosong Anda. Perwakilan angkatan memverifikasi paling lambat 3 hari.</p>
-    <p class="keterangan redup">Pendaftaran mentor dibuka <span class="k-dibuka">4 Januari 2027</span>. Mentee mulai <span class="k-pencocokan">1 Februari 2027</span>.</p>
+    <h1 class="judul-1" id="mm-judul">Daftar Me2Mentor</h1>
+    <p class="pengantar">Satu akun untuk mencari mentor, menjadi mentor, atau keduanya. Perwakilan angkatan memverifikasi paling lambat 3 hari.</p>
+    <p class="keterangan redup">Pendaftaran dibuka <span class="k-dibuka">4 Januari 2027</span>. Sesi pertama mulai <span class="k-pencocokan">1 Februari 2027</span>.</p>
   </section>
 
   <div id="mm-contoh" class="pesan" role="status" hidden><svg class="ikon" aria-hidden="true"><use href="/merek/ikon.svg#perhatian"/></svg>
@@ -54,8 +54,8 @@
     <p>Masuk dengan akun Google Anda. Me2Mentor hanya membaca nama, alamat email, dan foto profil. Kalender dan email Anda tidak disentuh.</p>
     <div id="mm-tombol-google" class="mm-tombol-google"></div>
     <p><button class="tombol" type="button" id="mm-masuk-contoh" hidden>Masuk sebagai contoh</button></p>
-    <p class="redup" id="mm-belum" hidden>Pendaftaran mentor dibuka <span class="k-dibuka">4 Januari 2027</span>. Sambil menunggu, <a href="/daftar?demo">lihat contoh tampilannya</a>.</p>
-    <p class="redup" id="mm-tutup" hidden>Pendaftaran mentor baru sedang ditutup. Mentor yang sudah terdaftar tetap bisa masuk dan memperbarui profil.</p>
+    <p class="redup" id="mm-belum" hidden>Pendaftaran dibuka <span class="k-dibuka">4 Januari 2027</span>. Sambil menunggu, <a href="/daftar?demo">lihat contoh tampilannya</a>.</p>
+    <p class="redup" id="mm-tutup" hidden>Pendaftaran baru sedang ditutup. Alumni yang sudah terdaftar tetap bisa masuk dan memperbarui datanya.</p>
   </section>
 
   <p id="v-memuat" class="redup" role="status" hidden>Memuat</p>
@@ -67,20 +67,105 @@
     <button type="button" class="tombol kedua" id="mm-keluar">Keluar</button>
   </div>
 
-  <!-- Status dan pratinjau -->
+  <!-- Pilih peran pertama -->
+  <section id="v-peran" aria-labelledby="mm-peran-h" hidden>
+    <h2 class="judul-2" id="mm-peran-h" tabindex="-1">Mulai sebagai apa?</h2>
+    <p class="bantu">Pilih yang Anda butuhkan sekarang. Peran satunya bisa ditambah kapan saja dengan akun yang sama.</p>
+    <div class="peran-grup">
+      <button type="button" class="peran" id="mm-pilih-mentee"><span class="lengkung mentee"><svg class="ikon" aria-hidden="true"><use href="/merek/ikon.svg#cari"/></svg></span><span class="peran-teks"><b class="judul-3">Cari mentor</b><span>Ada keputusan yang ingin dibicarakan 30 menit. Daftarnya kurang dari satu menit.</span></span></button>
+      <button type="button" class="peran" id="mm-pilih-mentor"><span class="lengkung mentor"><svg class="ikon" aria-hidden="true"><use href="/merek/ikon.svg#kopi"/></svg></span><span class="peran-teks"><b class="judul-3">Jadi mentor</b><span>Berbagi pengalaman 1 sampai 4 sesi per bulan. Isi profil dan waktu kosong.</span></span></button>
+    </div>
+    <p class="redup" id="mm-mentee-tutup" hidden>Pendaftaran mentee belum dibuka. Pendaftaran mentor sudah bisa.</p>
+  </section>
+
+  <!-- Akun mentee -->
+  <form id="v-mentee" novalidate hidden>
+    <h2 id="mm-mentee-h" class="judul-2" tabindex="-1">Buat akun untuk mencari mentor</h2>
+    <p class="bantu">Setelah ini Anda bisa langsung menulis hal yang ingin ditanyakan.</p>
+    <div class="kolom" id="k-meNama">
+      <label for="meNama">Nama lengkap</label>
+      <input class="isian" id="meNama" name="meNama" type="text" autocomplete="name" maxlength="80" aria-describedby="e-meNama">
+      <p class="galat" id="e-meNama" hidden></p>
+    </div>
+    <div class="kolom" id="k-meTahunLulus">
+      <label for="meTahunLulus">Tahun lulus dari SMA Unggul Del</label>
+      <select class="isian" id="meTahunLulus" name="meTahunLulus" aria-describedby="e-meTahunLulus"><option value="">Pilih tahun</option></select>
+      <p class="galat" id="e-meTahunLulus" hidden></p>
+    </div>
+    <div class="kolom" id="k-meUsia18">
+      <label class="centang"><input type="checkbox" id="meUsia18" name="meUsia18" aria-describedby="b-meUsia18 e-meUsia18"> <span>Saya berusia 18 tahun atau lebih.</span></label>
+      <p class="bantu" id="b-meUsia18">Belum 18 tahun? Anda bisa mendaftar setelah ulang tahun ke-18.</p>
+      <p class="galat" id="e-meUsia18" hidden></p>
+    </div>
+    <div class="kolom" id="k-meSetujuKodeEtik">
+      <label class="centang"><input type="checkbox" id="meSetujuKodeEtik" name="meSetujuKodeEtik" aria-describedby="e-meSetujuKodeEtik"> <span>Saya sudah membaca dan menyetujui <a href="/kode-etik" target="_blank" rel="noopener">kode etik Me2Mentor</a>.</span></label>
+      <p class="galat" id="e-meSetujuKodeEtik" hidden></p>
+    </div>
+    <div class="kolom" id="k-meSetujuPrivasi">
+      <label class="centang"><input type="checkbox" id="meSetujuPrivasi" name="meSetujuPrivasi" aria-describedby="e-meSetujuPrivasi"> <span>Saya sudah membaca <a href="/privasi" target="_blank" rel="noopener">pemberitahuan privasi</a>.</span></label>
+      <p class="galat" id="e-meSetujuPrivasi" hidden></p>
+    </div>
+    <div class="aksi-grup">
+      <button class="tombol" type="submit" id="mm-mentee-simpan">Buat akun</button>
+      <button class="tombol kedua" type="button" id="mm-mentee-batal">Kembali</button>
+    </div>
+    <div id="mm-mentee-galat" class="pesan galat" role="alert" hidden><svg class="ikon" aria-hidden="true"><use href="/merek/ikon.svg#perhatian"/></svg><p></p></div>
+  </form>
+
+  <!-- Status, kebutuhan, dan profil mentor -->
   <section id="v-status" hidden>
     <div class="pesan peringatan" id="mm-status" tabindex="-1"><svg class="ikon" aria-hidden="true"><use href="/merek/ikon.svg#batas-waktu"/></svg><div>
       <h2 class="judul-3" id="mm-status-h"></h2>
       <p id="mm-status-p"></p></div>
     </div>
-    <h2 class="judul-3">Profil Anda seperti yang akan dilihat mentee</h2>
-    <article id="mm-pratinjau" class="kartu kartu-mentor" aria-label="Pratinjau profil mentor"></article>
-    <div class="aksi-grup">
-      <button type="button" class="tombol" id="mm-ubah">Ubah profil dan jadwal</button>
-      <button type="button" class="tombol kedua" id="mm-hapus">Hapus akun</button>
-    </div>
+    <section class="babak" id="mm-butuh" aria-labelledby="mm-butuh-h">
+      <h2 class="judul-2" id="mm-butuh-h" tabindex="-1">Yang ingin Anda bicarakan</h2>
+      <p class="bantu" id="mm-butuh-bantu">Tulis satu keputusan yang sedang Anda pikirkan. Isinya belum dilihat mentor sampai Anda sendiri mengirimnya mulai <span class="k-pencocokan">1 Februari 2027</span>.</p>
+      <div id="mm-butuh-kartu" class="kartu butuh-kartu" hidden></div>
+      <div class="aksi-grup" id="mm-butuh-aksi" hidden>
+        <button type="button" class="tombol kedua" id="mm-butuh-ubah">Ubah</button>
+        <button type="button" class="tombol tenang" id="mm-butuh-hapus">Hapus kebutuhan</button>
+      </div>
+      <button type="button" class="tombol kedua" id="mm-butuh-buka" hidden>Tulis kebutuhan</button>
+      <form id="v-butuh" novalidate hidden>
+        <fieldset class="kolom" id="k-kbBidang" aria-describedby="e-kbBidang">
+          <legend>Bidang</legend>
+          <div class="pilihan-grup" id="mm-kb-bidang"></div>
+          <p class="galat" id="e-kbBidang" hidden></p>
+        </fieldset>
+        <div class="kolom" id="k-kbJudul">
+          <label for="kbJudul">Pertanyaan Anda dalam satu kalimat</label>
+          <input class="isian" id="kbJudul" name="kbJudul" type="text" maxlength="120" placeholder="Contoh: Lebih baik S2 dulu atau kerja dulu?" aria-describedby="e-kbJudul">
+          <p class="galat" id="e-kbJudul" hidden></p>
+        </div>
+        <div class="kolom" id="k-kbKonteks">
+          <label for="kbKonteks">Sedikit konteks <span class="redup">opsional</span></label>
+          <p class="bantu" id="b-kbKonteks">Situasi Anda sekarang dan pilihan yang sedang ditimbang. Maksimal 500 huruf.</p>
+          <textarea class="isian" id="kbKonteks" name="kbKonteks" rows="3" maxlength="500" aria-describedby="b-kbKonteks"></textarea>
+        </div>
+        <div class="aksi-grup">
+          <button class="tombol" type="submit" id="mm-butuh-simpan">Simpan kebutuhan</button>
+          <button class="tombol kedua" type="button" id="mm-butuh-batal">Nanti saja</button>
+        </div>
+        <div id="mm-butuh-galat" class="pesan galat" role="alert" hidden><svg class="ikon" aria-hidden="true"><use href="/merek/ikon.svg#perhatian"/></svg><p></p></div>
+      </form>
+    </section>
+    <section class="babak" id="mm-sisi-mentor" aria-labelledby="mm-mentor-h">
+      <h2 class="judul-2" id="mm-mentor-h">Profil mentor Anda</h2>
+      <p class="bantu">Seperti ini profil Anda akan dilihat mentee.</p>
+      <article id="mm-pratinjau" class="kartu kartu-mentor" aria-label="Pratinjau profil mentor"></article>
+    </section>
+    <section class="babak" aria-labelledby="mm-akun-h">
+      <h2 class="judul-2" id="mm-akun-h">Akun</h2>
+      <p class="bantu" id="mm-ajak-mentor">Punya pengalaman yang bisa dibagikan? Anda bisa menjadi mentor dengan akun ini.</p>
+      <div class="aksi-grup">
+        <button type="button" class="tombol kedua" id="mm-jadi-mentor">Jadi mentor juga</button>
+        <button type="button" class="tombol kedua" id="mm-ubah">Ubah profil dan jadwal</button>
+        <button type="button" class="tombol tenang" id="mm-hapus">Hapus akun</button>
+      </div>
+    </section>
     <div id="mm-hapus-konfirmasi" class="konfirmasi" role="group" aria-labelledby="mm-hapus-h" hidden>
-      <p id="mm-hapus-h"><b>Hapus akun Me2Mentor?</b> Profil, jadwal, dan status verifikasi Anda dihapus permanen dan tidak bisa dikembalikan.</p>
+      <p id="mm-hapus-h"><b>Hapus akun Me2Mentor?</b> Semua data Anda, termasuk kebutuhan dan profil mentor, dihapus permanen dan tidak bisa dikembalikan.</p>
       <div class="aksi-grup">
         <button type="button" class="tombol" id="mm-hapus-ya">Ya, hapus permanen</button>
         <button type="button" class="tombol kedua" id="mm-hapus-batal">Batal</button>
@@ -185,6 +270,10 @@
       <div class="kolom">
         <label class="centang"><input type="checkbox" id="tampilFoto" name="tampilFoto" checked> <span>Tampilkan foto profil akun Google saya di kartu mentor.</span></label>
       </div>
+      <div class="kolom" id="k-usia18">
+        <label class="centang"><input type="checkbox" id="usia18" name="usia18" aria-describedby="e-usia18"> <span>Saya berusia 18 tahun atau lebih.</span></label>
+        <p class="galat" id="e-usia18" hidden></p>
+      </div>
       <div class="kolom" id="k-setujuKodeEtik">
         <label class="centang"><input type="checkbox" id="setujuKodeEtik" name="setujuKodeEtik" aria-describedby="e-setujuKodeEtik"> <span>Saya sudah membaca dan menyetujui <a href="/kode-etik" target="_blank" rel="noopener">kode etik Me2Mentor</a>.</span></label>
         <p class="galat" id="e-setujuKodeEtik" hidden></p>
@@ -197,7 +286,7 @@
 
     <div class="aksi-grup">
       <button class="tombol" type="submit" id="mm-simpan">Kirim pendaftaran</button>
-      <button class="tombol kedua" type="button" id="mm-batal" hidden>Batal</button>
+      <button class="tombol kedua" type="button" id="mm-batal">Kembali</button>
     </div>
     <div id="mm-form-galat" class="pesan galat" role="alert" hidden><svg class="ikon" aria-hidden="true"><use href="/merek/ikon.svg#perhatian"/></svg><p></p></div>
   </form>
@@ -206,6 +295,11 @@
   <section id="v-antrean" class="babak" aria-labelledby="mm-antrean-h" hidden>
     <h2 class="judul-2" id="mm-antrean-h">Antrean verifikasi</h2>
     <p class="bantu" id="mm-antrean-cakupan"></p>
+    <div class="antrean-alat" id="mm-antrean-alat" hidden>
+      <label class="centang"><input type="checkbox" id="mm-pilih-semua"> <span>Pilih semua</span></label>
+      <button type="button" class="tombol" id="mm-setujui-pilihan" disabled>Setujui yang dipilih</button>
+    </div>
+    <p class="galat" id="mm-antrean-galat" role="alert" hidden></p>
     <ul class="antrean" id="mm-antrean"></ul>
   </section>
 
@@ -217,7 +311,7 @@
   <a href="/privasi">Privasi</a>
   <a href="https://wa.me/6282213482048" target="_blank" rel="noopener">Narahubung: Rejoel Siagian (WhatsApp)</a>
 </div></footer>
-<script src="/assets/config.js?v=20261224"></script>
-<script src="/assets/me2mentor.js?v=20261224"></script>
+<script src="/assets/config.js?v=20261225"></script>
+<script src="/assets/me2mentor.js?v=20261225"></script>
 </body>
 </html>

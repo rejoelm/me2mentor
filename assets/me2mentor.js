@@ -1,4 +1,4 @@
-/* Me2Mentor — me2mentor.delfolks.org/daftar (Tahap 1: pendaftaran mentor)
+/* Me2Mentor — me2mentor.delfolks.org/daftar (Tahap 1: pendaftaran mentee dan mentor)
    Masuk dengan Google Identity Services, lalu memanggil Apps Script Me2Mentor (apps-script/Me2Mentor.gs)
    dengan ID token. Tanpa endpoint atau client ID di assets/config.js, halaman memberi tahu tanggal buka
    dan menawarkan mode contoh. Mode contoh (?demo) memakai backend tiruan di peramban; tidak ada yang dikirim. */
@@ -32,6 +32,8 @@
   var MAKS_BIDANG = 3, MAKS_SLOT = 14;
 
   var st = { token: '', profil: null, saya: null, ubah: false };
+  // /daftar?sebagai=mentee atau ?sebagai=mentor melewati layar pilih peran.
+  var SEBAGAI = (/(?:^|&)sebagai=(mentee|mentor)(?:&|$)/.exec(location.search.slice(1)) || [])[1] || '';
 
   // ---------- teks dari config ----------
   Array.prototype.forEach.call(document.querySelectorAll('.k-dibuka'), function (n) { if (K.dibuka) n.textContent = K.dibuka; });
@@ -73,7 +75,7 @@
   function galat(pesan) { var g = $('mm-galat'); g.lastElementChild.textContent = pesan; g.hidden = !pesan; if (pesan) info(''); }
   function info(pesan) { var g = $('mm-info'); g.lastElementChild.textContent = pesan; g.hidden = !pesan; if (pesan) g.tabIndex = -1; }
   function tampil(ids) {
-    ['v-masuk', 'v-memuat', 'v-status', 'v-form'].forEach(function (id) { $(id).hidden = ids.indexOf(id) < 0; });
+    ['v-masuk', 'v-memuat', 'v-peran', 'v-mentee', 'v-status', 'v-form'].forEach(function (id) { $(id).hidden = ids.indexOf(id) < 0; });
   }
   var gerakHalus = !matchMedia('(prefers-reduced-motion: reduce)').matches;
   function fokus(el) { if (!el) return; el.focus({ preventScroll: true }); el.scrollIntoView({ behavior: gerakHalus ? 'smooth' : 'auto', block: 'start' }); }
@@ -170,11 +172,14 @@
     $('mm-akun').hidden = false;
     $('mm-akun-nama').textContent = nama || st.profil.email;
     $('mm-akun-email').textContent = s.email || st.profil.email;
+    $('mm-akun-foto').className = 'lengkung kecil ' + (s.mentor ? 'mentor' : 'mentee');
     avatar($('mm-akun-foto'), nama, st.profil.foto);
 
     if (!s.anggota) {
       if (!s.aktif) { tampil(['v-masuk']); $('mm-tombol-google').hidden = true; $('mm-belum').hidden = true; $('mm-tutup').hidden = false; }
-      else bukaForm(false);
+      else if (SEBAGAI === 'mentor') bukaForm(false);
+      else if (SEBAGAI === 'mentee' && s.aktifMentee) bukaMentee(false);
+      else bukaPeran();
     } else {
       gambarStatus();
     }
@@ -183,8 +188,19 @@
     else $('v-antrean').hidden = true;
   }
 
+  // ---------- pilih peran ----------
+  function bukaPeran(pindahFokus) {
+    $('mm-pilih-mentee').disabled = !st.saya.aktifMentee;
+    $('mm-mentee-tutup').hidden = !!st.saya.aktifMentee;
+    tampil(['v-peran']);
+    if (pindahFokus) fokus($('mm-peran-h'));
+  }
+  $('mm-pilih-mentee').addEventListener('click', function () { bukaMentee(false); fokus($('mm-mentee-h')); });
+  $('mm-pilih-mentor').addEventListener('click', function () { bukaForm(false); fokus($('mm-form-h')); });
+
+  // ---------- status ----------
   function gambarStatus() {
-    var a = st.saya.anggota, m = st.saya.mentor || {};
+    var a = st.saya.anggota, m = st.saya.mentor;
     var box = $('mm-status');
     var rupa = { terverifikasi: ['sukses', 'setuju'], ditolak: ['galat', 'perhatian'] }[a.status] || ['peringatan', 'batas-waktu'];
     box.setAttribute('data-status', a.status);
@@ -193,20 +209,150 @@
     var h = $('mm-status-h'), p = $('mm-status-p');
     var buka = K.pencocokan || '1 Februari 2027';
     if (a.status === 'terverifikasi') {
-      h.textContent = 'Anda terdaftar sebagai mentor';
-      p.textContent = 'Profil tersimpan dan sudah diverifikasi. Pencocokan dengan mentee dibuka ' + buka + '; sebelum itu Anda bisa memperbarui profil dan jadwal kapan saja.';
+      h.textContent = m ? 'Anda terdaftar sebagai mentor' : 'Akun Anda sudah diverifikasi';
+      p.textContent = m
+        ? 'Pencocokan dengan mentee dibuka ' + buka + '. Sebelum itu Anda bisa memperbarui profil dan jadwal kapan saja.'
+        : 'Anda bisa memilih mentor dan jamnya mulai ' + buka + '.';
     } else if (a.status === 'ditolak') {
       h.textContent = 'Pendaftaran belum bisa diverifikasi';
       p.textContent = (a.alasanTolak ? 'Catatan verifikator: ' + a.alasanTolak + ' ' : '') + 'Perbaiki data lalu kirim ulang, atau hubungi narahubung Del Folks.';
     } else {
       h.textContent = 'Menunggu verifikasi';
-      p.textContent = 'Perwakilan Angkatan ' + angkatan(a.tahunLulus) + ' akan memeriksa pendaftaran Anda paling lambat 3 hari. Anda akan menerima email setelah diputuskan.';
+      p.textContent = 'Perwakilan Angkatan ' + angkatan(a.tahunLulus) + ' akan memeriksa pendaftaran Anda paling lambat 3 hari. Hasilnya dikirim lewat email.';
     }
-    $('mm-ubah').textContent = a.status === 'ditolak' ? 'Perbaiki dan kirim ulang' : 'Ubah profil dan jadwal';
-    gambarKartu($('mm-pratinjau'), a, m);
+    $('mm-ubah').textContent = a.status === 'ditolak' ? 'Perbaiki dan kirim ulang' : (m ? 'Ubah profil dan jadwal' : 'Ubah data akun');
+    $('mm-sisi-mentor').hidden = !m;
+    $('mm-jadi-mentor').hidden = $('mm-ajak-mentor').hidden = !!m || !st.saya.aktif;
+    if (m) gambarKartu($('mm-pratinjau'), a, m);
+    gambarButuh(!m && a.status !== 'ditolak');
     $('mm-hapus-konfirmasi').hidden = true;
     tampil(['v-status']);
   }
+
+  // ---------- akun mentee ----------
+  var AKUN = ['meNama', 'meTahunLulus', 'meUsia18', 'meSetujuKodeEtik', 'meSetujuPrivasi'];
+  function dariAkun(k) { return 'me' + k.charAt(0).toUpperCase() + k.slice(1); }
+  function pesanGalat(id, pesan) { var g = $(id); g.lastElementChild.textContent = pesan; g.hidden = !pesan; }
+  function bukaMentee(ubah) {
+    st.ubah = ubah;
+    var a = (st.saya && st.saya.anggota) || {};
+    $('meNama').value = a.nama || (st.profil && st.profil.nama) || '';
+    $('meTahunLulus').value = a.tahunLulus ? String(a.tahunLulus) : '';
+    ['meUsia18', 'meSetujuKodeEtik', 'meSetujuPrivasi'].forEach(function (id) { $(id).checked = ubah; });
+    AKUN.forEach(bersihkan);
+    pesanGalat('mm-mentee-galat', '');
+    $('mm-mentee-h').textContent = ubah ? 'Ubah data akun' : 'Buat akun untuk mencari mentor';
+    $('mm-mentee-simpan').textContent = !ubah ? 'Buat akun' : (a.status === 'ditolak' ? 'Kirim ulang' : 'Simpan perubahan');
+    tampil(['v-mentee']);
+  }
+  $('mm-mentee-batal').addEventListener('click', function () { if (st.saya.anggota) { gambarStatus(); fokus($('mm-status')); } else bukaPeran(true); });
+  $('v-mentee').addEventListener('input', function (ev) { if (AKUN.indexOf(ev.target.id) >= 0) bersihkan(ev.target.id); });
+  $('v-mentee').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    AKUN.forEach(bersihkan);
+    var zona = 'Asia/Jakarta';
+    try { zona = Intl.DateTimeFormat().resolvedOptions().timeZone || zona; } catch (e) { }
+    var d = {
+      nama: $('meNama').value, tahunLulus: Number($('meTahunLulus').value) || 0, zonaWaktu: zona,
+      usia18: $('meUsia18').checked, setujuKodeEtik: $('meSetujuKodeEtik').checked, setujuPrivasi: $('meSetujuPrivasi').checked
+    };
+    var salah = [];
+    if (d.nama.trim().length < 3) salah.push('meNama');
+    if (!d.tahunLulus) salah.push('meTahunLulus');
+    if (!d.usia18) salah.push('meUsia18');
+    if (!d.setujuKodeEtik) salah.push('meSetujuKodeEtik');
+    if (!d.setujuPrivasi) salah.push('meSetujuPrivasi');
+    if (salah.length) { salah.forEach(function (k) { tandai(k); }); fokus($(salah[0])); return; }
+    kirimIsian($('mm-mentee-simpan'), 'mm-mentee-galat', 'daftarMentee', d, dariAkun, function (res) {
+      st.saya = res;
+      gambar();
+      info(res.baru ? '' : 'Perubahan tersimpan.');
+      fokus($('mm-status'));
+    });
+  });
+
+  // Mengirim satu formulir kecil: tombol dikunci, galat per kolom ditandai, sambungan putus dijelaskan.
+  function kirimIsian(btn, idGalat, aksi, d, kolomKe, selesai) {
+    var label = btn.textContent;
+    pesanGalat(idGalat, '');
+    btn.disabled = true; btn.textContent = 'Menyimpan…';
+    panggil(aksi, d).then(function (res) {
+      btn.textContent = label;
+      if (res.ok) { selesai(res); return; }
+      var kolom = (res.kolom || []).map(kolomKe).filter(function (k) { return $('e-' + k); });
+      kolom.forEach(function (k) { tandai(k); });
+      if (kolom.length) fokus(elFokus(kolom[0]));
+      else pesanGalat(idGalat, res.pesan || 'Belum tersimpan. Periksa isian lalu simpan lagi.');
+    }).catch(function (e) {
+      btn.textContent = label;
+      if (e && e.message === 'login') return;
+      pesanGalat(idGalat, 'Belum terkirim. Periksa koneksi internet lalu tekan simpan lagi.');
+    }).then(function () { btn.disabled = false; });
+  }
+
+  // ---------- kebutuhan ----------
+  function gambarButuh(bukaBila) {
+    var k = st.saya.kebutuhan, kartu = $('mm-butuh-kartu');
+    kartu.replaceChildren();
+    if (k) {
+      var b = buat('p', 'baris-ikon label');
+      b.appendChild(ikon(IKON_BIDANG[BIDANG.indexOf(k.bidang)] || 'riset')); b.appendChild(document.createTextNode(k.bidang));
+      kartu.appendChild(b);
+      kartu.appendChild(buat('h3', 'judul-3', k.judul));
+      if (k.konteks) kartu.appendChild(buat('p', 'isi', k.konteks));
+    }
+    kartu.hidden = $('mm-butuh-aksi').hidden = !k;
+    $('v-butuh').hidden = true;
+    $('mm-butuh-buka').hidden = !!k;
+    $('mm-butuh-h').textContent = st.saya.mentor && !k ? 'Butuh mentor juga?' : 'Yang ingin Anda bicarakan';
+    if (!k && bukaBila) bukaButuh();
+  }
+  function bukaButuh() {
+    var k = st.saya.kebutuhan || {};
+    Array.prototype.forEach.call(document.querySelectorAll('input[name=kbBidang]'), function (i) { i.checked = i.value === k.bidang; });
+    $('kbJudul').value = k.judul || '';
+    $('kbKonteks').value = k.konteks || '';
+    ['kbBidang', 'kbJudul'].forEach(bersihkan);
+    pesanGalat('mm-butuh-galat', '');
+    $('mm-butuh-batal').textContent = k.judul ? 'Batal' : 'Nanti saja';
+    $('mm-butuh-kartu').hidden = $('mm-butuh-aksi').hidden = $('mm-butuh-buka').hidden = true;
+    $('v-butuh').hidden = false;
+  }
+  $('mm-butuh-buka').addEventListener('click', function () { bukaButuh(); $('kb-0').focus(); });
+  $('mm-butuh-ubah').addEventListener('click', function () { bukaButuh(); $('kbJudul').focus(); });
+  $('mm-butuh-batal').addEventListener('click', function () { gambarButuh(false); $(st.saya.kebutuhan ? 'mm-butuh-ubah' : 'mm-butuh-buka').focus(); });
+  $('mm-butuh-hapus').addEventListener('click', function () {
+    var btn = $('mm-butuh-hapus'); btn.disabled = true;
+    var lama = st.saya.kebutuhan;
+    panggil('hapusKebutuhan').then(function (res) {
+      if (!res.ok) { galat(res.pesan || 'Kebutuhan belum terhapus.'); return; }
+      st.saya = res;
+      gambarButuh(true);
+      // Isinya dikembalikan ke formulir, jadi salah tekan bisa dibatalkan dengan menyimpan lagi.
+      Array.prototype.forEach.call(document.querySelectorAll('input[name=kbBidang]'), function (i) { i.checked = i.value === lama.bidang; });
+      $('kbJudul').value = lama.judul; $('kbKonteks').value = lama.konteks || '';
+      if ($('v-butuh').hidden) bukaButuh();
+      info('Kebutuhan dihapus. Isinya masih ada di formulir bila Anda ingin menyimpannya lagi.');
+      fokus($('mm-butuh-h'));
+    }).catch(gagalJaringan).then(function () { btn.disabled = false; });
+  });
+  $('v-butuh').addEventListener('input', function (ev) { bersihkan(ev.target.name); });
+  $('v-butuh').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var b = document.querySelector('input[name=kbBidang]:checked');
+    var d = { bidang: b ? b.value : '', judul: $('kbJudul').value, konteks: $('kbKonteks').value };
+    var salah = [];
+    if (!d.bidang) salah.push('kbBidang');
+    if (d.judul.trim().length < 10) salah.push('kbJudul');
+    ['kbBidang', 'kbJudul'].forEach(bersihkan);
+    if (salah.length) { salah.forEach(function (k) { tandai(k); }); fokus(elFokus(salah[0])); return; }
+    kirimIsian($('mm-butuh-simpan'), 'mm-butuh-galat', 'simpanKebutuhan', d, function (k) { return 'kb' + k.charAt(0).toUpperCase() + k.slice(1); }, function (res) {
+      st.saya = res;
+      gambarButuh(false);
+      info('Kebutuhan tersimpan.');
+      fokus($('mm-butuh-h'));
+    });
+  });
 
   function gambarKartu(kartu, a, m) {
     kartu.replaceChildren();
@@ -242,12 +388,22 @@
   var form = $('v-form');
 
   (function siapkanForm() {
-    var sel = $('tahunLulus');
-    for (var y = new Date().getFullYear(); y >= 2015; y--) {
-      var o = document.createElement('option');
-      o.value = String(y); o.textContent = y + ' · Angkatan ' + angkatan(y);
-      sel.appendChild(o);
-    }
+    [$('tahunLulus'), $('meTahunLulus')].forEach(function (sel) {
+      for (var y = new Date().getFullYear(); y >= 2015; y--) {
+        var o = document.createElement('option');
+        o.value = String(y); o.textContent = y + ' · Angkatan ' + angkatan(y);
+        sel.appendChild(o);
+      }
+    });
+    var kb = $('mm-kb-bidang');
+    BIDANG.forEach(function (b, i) {
+      var lab = buat('label', 'pilihan');
+      lab.setAttribute('for', 'kb-' + i);
+      var inp = document.createElement('input');
+      inp.type = 'radio'; inp.name = 'kbBidang'; inp.id = 'kb-' + i; inp.value = b;
+      lab.appendChild(inp); lab.appendChild(ikon(IKON_BIDANG[i], true)); lab.appendChild(buat('span', '', b));
+      kb.appendChild(lab);
+    });
     NEGARA.forEach(function (n) { var o = document.createElement('option'); o.value = n; $('daftar-negara').appendChild(o); });
 
     var zs = $('zonaWaktu');
@@ -375,21 +531,23 @@
     $('mm-slot').replaceChildren();
     (m.ketersediaan && m.ketersediaan.length ? m.ketersediaan : [{ hari: 1, mulai: '19:00', selesai: '20:00' }]).forEach(function (s) { tambahSlot(s); });
     $('tampilFoto').checked = ubah ? !!m.tampilFoto : true;
+    $('usia18').checked = !!a.status;
     $('setujuKodeEtik').checked = ubah;
     $('setujuPrivasi').checked = ubah;
-    ['nama', 'tahunLulus', 'kota', 'negara', 'zonaWaktu', 'pekerjaan', 'jalur', 'bidang', 'bisaBantu', 'kuota', 'ketersediaan', 'setujuKodeEtik', 'setujuPrivasi'].forEach(bersihkan);
+    ['nama', 'tahunLulus', 'kota', 'negara', 'zonaWaktu', 'pekerjaan', 'jalur', 'bidang', 'bisaBantu', 'kuota', 'ketersediaan', 'usia18', 'setujuKodeEtik', 'setujuPrivasi'].forEach(bersihkan);
     $('mm-form-galat').hidden = true;
 
     var ditolak = a.status === 'ditolak';
     $('mm-form-h').textContent = ubah ? 'Ubah profil mentor' : 'Profil mentor';
     $('mm-simpan').textContent = !ubah ? 'Kirim pendaftaran' : (ditolak ? 'Kirim ulang' : 'Simpan perubahan');
-    $('mm-batal').hidden = !ubah;
+    $('mm-batal').textContent = ubah ? 'Batal' : 'Kembali';
     tampil(['v-form']);
     if (ubah) fokus($('mm-form-h'));
   }
   $('mm-form-h').tabIndex = -1;
-  $('mm-ubah').addEventListener('click', function () { bukaForm(true); });
-  $('mm-batal').addEventListener('click', function () { gambarStatus(); fokus($('mm-status')); });
+  $('mm-ubah').addEventListener('click', function () { if (st.saya.mentor) bukaForm(true); else { bukaMentee(true); fokus($('mm-mentee-h')); } });
+  $('mm-jadi-mentor').addEventListener('click', function () { bukaForm(false); fokus($('mm-form-h')); });
+  $('mm-batal').addEventListener('click', function () { if (st.saya.anggota) { gambarStatus(); fokus($('mm-status')); } else bukaPeran(true); });
 
   function kumpul() {
     var k = form.querySelector('input[name=kuota]:checked');
@@ -398,7 +556,7 @@
       zonaWaktu: $('zonaWaktu').value, pekerjaan: $('pekerjaan').value, institusi: $('institusi').value, jalur: $('jalur').value,
       bidang: Array.prototype.map.call(form.querySelectorAll('input[name=bidang]:checked'), function (i) { return i.value; }),
       bisaBantu: $('bisaBantu').value, kuota: k ? Number(k.value) : 0, ketersediaan: bacaSlot(),
-      tampilFoto: $('tampilFoto').checked, setujuKodeEtik: $('setujuKodeEtik').checked, setujuPrivasi: $('setujuPrivasi').checked
+      tampilFoto: $('tampilFoto').checked, usia18: $('usia18').checked, setujuKodeEtik: $('setujuKodeEtik').checked, setujuPrivasi: $('setujuPrivasi').checked
     };
   }
 
@@ -414,17 +572,22 @@
     bisaBantu: 'Lengkapi kalimat "Saya bisa bantu soal…" (minimal 15 huruf).',
     kuota: 'Pilih kuota sesi per bulan.',
     ketersediaan: 'Periksa jadwal: setiap waktu minimal 30 menit dan tidak saling tumpang tindih.',
+    usia18: 'Me2Mentor untuk alumni berusia 18 tahun ke atas.',
     setujuKodeEtik: 'Centang persetujuan kode etik.',
     setujuPrivasi: 'Centang persetujuan pemberitahuan privasi.'
   };
-  var FOKUS = { bidang: 'bidang-0', kuota: 'kuota-1', ketersediaan: null };
+  var PESAN_LAIN = {
+    meNama: PESAN.nama, meTahunLulus: PESAN.tahunLulus, meUsia18: PESAN.usia18, meSetujuKodeEtik: PESAN.setujuKodeEtik, meSetujuPrivasi: PESAN.setujuPrivasi,
+    kbBidang: 'Pilih satu bidang.', kbJudul: 'Tulis pertanyaan Anda dalam satu kalimat (minimal 10 huruf).'
+  };
+  var FOKUS = { kbBidang: 'kb-0', bidang: 'bidang-0', kuota: 'kuota-1', ketersediaan: null };
   function elFokus(k) {
     if (k === 'ketersediaan') { var s = $('mm-slot').querySelector('select'); return s || $('mm-slot-tambah'); }
     return $(FOKUS[k] || k);
   }
   function tandai(k, pesan) {
     var e = $('e-' + k); if (!e) return;
-    e.textContent = pesan || PESAN[k]; e.hidden = false;
+    e.textContent = pesan || PESAN[k] || PESAN_LAIN[k]; e.hidden = false;
     $('k-' + k).classList.add('salah');
     var f = elFokus(k); if (f && k !== 'ketersediaan') f.setAttribute('aria-invalid', 'true');
   }
@@ -459,6 +622,7 @@
     var sah = s.length > 0 && s.every(function (x) { return menit(x.selesai) - menit(x.mulai) >= 30; });
     for (var i = 1; sah && i < s.length; i++) if (s[i].hari === s[i - 1].hari && menit(s[i].mulai) < menit(s[i - 1].selesai)) sah = false;
     if (!sah) salah.push('ketersediaan');
+    if (!d.usia18) salah.push('usia18');
     if (!d.setujuKodeEtik) salah.push('setujuKodeEtik');
     if (!d.setujuPrivasi) salah.push('setujuPrivasi');
     return salah;
@@ -503,7 +667,7 @@
     var b = $('mm-hapus-ya'); b.disabled = true; b.textContent = 'Menghapus…';
     panggil('hapus').then(function (res) {
       if (!res.ok) { galat(res.pesan || 'Akun belum terhapus.'); return; }
-      st.saya = { ok: true, email: st.profil.email, aktif: true, anggota: null, mentor: null, peran: st.saya.peran };
+      st.saya = { ok: true, email: st.profil.email, aktif: true, aktifMentee: st.saya.aktifMentee !== false, anggota: null, mentor: null, kebutuhan: null, peran: st.saya.peran };
       galat('');
       gambar();
       info('Akun Me2Mentor Anda sudah dihapus. Anda bisa mendaftar lagi kapan saja.');
@@ -522,21 +686,27 @@
       : 'Anda verifikator ' + r.angkatan.map(function (y) { return 'Angkatan ' + angkatan(y) + ' (lulus ' + y + ')'; }).join(', ') + '. Mohon diputuskan paling lambat 3 hari sejak pendaftaran.';
     var ul = $('mm-antrean');
     ul.replaceChildren();
+    $('mm-antrean-galat').hidden = true;
+    $('mm-antrean-alat').hidden = res.daftar.length < 2;
     if (!res.daftar.length) ul.appendChild(buat('li', 'redup mm-kosong', 'Tidak ada pendaftar yang menunggu verifikasi.'));
     res.daftar.forEach(function (x) {
       var li = buat('li', 'mm-antre');
       var kiri = buat('div', 'antre-id');
-      kiri.appendChild(buat('b', '', x.nama));
+      var pilih = buat('label', 'centang'), cek = document.createElement('input');
+      cek.type = 'checkbox'; cek.className = 'mm-cek'; cek.value = x.email;
+      pilih.appendChild(cek); pilih.appendChild(buat('b', '', x.nama + (x.mentor ? ', mentor' : ', mentee')));
+      li.appendChild(pilih);
       kiri.appendChild(buat('span', 'keterangan redup', 'Angkatan ' + x.angkatan + ' · lulus ' + x.tahunLulus + ' · mendaftar ' + tanggal(x.dibuat)));
-      kiri.appendChild(buat('span', 'keterangan redup', [x.pekerjaan, x.institusi].filter(Boolean).join(' · ') + ' · ' + [x.kota, x.negara].filter(Boolean).join(', ')));
+      var kerja = [x.pekerjaan, x.institusi, [x.kota, x.negara].filter(Boolean).join(', ')].filter(Boolean).join(' · ');
+      if (kerja) kiri.appendChild(buat('span', 'keterangan redup', kerja));
       kiri.appendChild(buat('span', 'keterangan redup', x.email));
       li.appendChild(kiri);
 
       var aksi = buat('div', 'aksi-grup');
-      var setuju = buat('button', 'tombol', 'Setujui'); setuju.type = 'button';
+      var setuju = buat('button', 'tombol kedua', 'Setujui'); setuju.type = 'button';
       setuju.setAttribute('aria-label', 'Setujui ' + x.nama);
-      var tolak = buat('button', 'tombol kedua', 'Tolak'); tolak.type = 'button';
-      tolak.setAttribute('aria-label', 'Tolak ' + x.nama);
+      var tolak = buat('button', 'tombol tenang', 'Belum bisa'); tolak.type = 'button';
+      tolak.setAttribute('aria-label', 'Belum bisa memverifikasi ' + x.nama);
       aksi.appendChild(setuju); aksi.appendChild(tolak);
       li.appendChild(aksi);
 
@@ -544,8 +714,8 @@
       var idAlasan = 'alasan-' + Math.random().toString(36).slice(2, 8);
       var lab = buat('label', '', 'Alasan singkat (dikirim ke pendaftar)'); lab.setAttribute('for', idAlasan);
       var inp = document.createElement('input'); inp.type = 'text'; inp.className = 'isian'; inp.id = idAlasan; inp.maxLength = 200;
-      var kirim = buat('button', 'tombol', 'Kirim penolakan'); kirim.type = 'button';
-      var batal = buat('button', 'tombol kedua', 'Batal'); batal.type = 'button';
+      var kirim = buat('button', 'tombol kedua', 'Kirim alasan'); kirim.type = 'button';
+      var batal = buat('button', 'tombol tenang', 'Batal'); batal.type = 'button';
       var gl = buat('p', 'galat'); gl.hidden = true;
       formTolak.appendChild(lab); formTolak.appendChild(inp); formTolak.appendChild(gl);
       var ak = buat('div', 'aksi-grup'); ak.appendChild(kirim); ak.appendChild(batal); formTolak.appendChild(ak);
@@ -569,8 +739,31 @@
       });
       ul.appendChild(li);
     });
+    hitungPilihan();
     $('v-antrean').hidden = false;
   }
+  function pilihan() { return Array.prototype.slice.call(document.querySelectorAll('.mm-cek')); }
+  function hitungPilihan() {
+    var semua = pilihan(), n = semua.filter(function (c) { return c.checked; }).length;
+    var btn = $('mm-setujui-pilihan');
+    btn.disabled = !n; btn.textContent = n ? 'Setujui ' + n + ' orang' : 'Setujui yang dipilih';
+    $('mm-pilih-semua').checked = n > 0 && n === semua.length;
+    $('mm-pilih-semua').indeterminate = n > 0 && n < semua.length;
+  }
+  $('mm-antrean').addEventListener('change', function (ev) { if (ev.target.className === 'mm-cek') hitungPilihan(); });
+  $('mm-pilih-semua').addEventListener('change', function () { var v = this.checked; pilihan().forEach(function (c) { c.checked = v; }); hitungPilihan(); });
+  $('mm-setujui-pilihan').addEventListener('click', function () {
+    var emails = pilihan().filter(function (c) { return c.checked; }).map(function (c) { return c.value; });
+    if (!emails.length) return;
+    var btn = $('mm-setujui-pilihan'), g = $('mm-antrean-galat');
+    btn.disabled = true; g.hidden = true;
+    panggil('verifikasi', { emails: emails, keputusan: 'setuju' }).then(function (r2) {
+      if (!r2.ok) { g.textContent = r2.pesan; g.hidden = false; btn.disabled = false; return; }
+      gambarAntrean(r2);
+      if (emails.some(function (e) { return sama(e, st.saya.email); })) muatSaya();
+      fokus($('mm-antrean-h'));
+    }).catch(function (e) { gagalJaringan(e); btn.disabled = false; });
+  });
   function sama(x, y) { return String(x || '').toLowerCase() === String(y || '').toLowerCase(); }
 
   // ---------- mode contoh: backend tiruan di peramban ----------
@@ -579,50 +772,56 @@
     try { db = JSON.parse(localStorage.getItem(KUNCI_CONTOH) || 'null'); } catch (e) { db = null; }
     if (!db) {
       db = {
-        anggota: null, mentor: null,
+        anggota: null, mentor: null, kebutuhan: null,
         antre: [
-          { email: 'contoh.rina@gmail.com', nama: 'Contoh: Rina S.', tahunLulus: 2019, angkatan: 'V', pekerjaan: 'Insinyur perangkat lunak', institusi: 'Perusahaan rintisan', kota: 'Bandung', negara: 'Indonesia', dibuat: new Date(Date.now() - 864e5).toISOString() },
-          { email: 'contoh.tigor@gmail.com', nama: 'Contoh: Tigor P.', tahunLulus: 2017, angkatan: 'III', pekerjaan: 'Mahasiswa S2', institusi: 'TU Delft', kota: 'Delft', negara: 'Belanda', dibuat: new Date(Date.now() - 2 * 864e5).toISOString() }
+          { email: 'contoh.mira@gmail.com', nama: 'Contoh: Mira H.', tahunLulus: 2024, angkatan: 'X', mentor: false, dibuat: new Date(Date.now() - 3 * 36e5).toISOString() },
+          { email: 'contoh.rina@gmail.com', nama: 'Contoh: Rina S.', tahunLulus: 2019, angkatan: 'V', mentor: true, pekerjaan: 'Insinyur perangkat lunak', institusi: 'Perusahaan rintisan', kota: 'Bandung', negara: 'Indonesia', dibuat: new Date(Date.now() - 864e5).toISOString() },
+          { email: 'contoh.tigor@gmail.com', nama: 'Contoh: Tigor P.', tahunLulus: 2017, angkatan: 'III', mentor: true, pekerjaan: 'Mahasiswa S2', institusi: 'TU Delft', kota: 'Delft', negara: 'Belanda', dibuat: new Date(Date.now() - 2 * 864e5).toISOString() }
         ]
       };
     }
     function simpan() { try { localStorage.setItem(KUNCI_CONTOH, JSON.stringify(db)); } catch (e) { } }
     function saya() {
-      return { ok: true, email: st.profil.email, aktif: true, anggota: db.anggota, mentor: db.mentor, peran: { admin: true, angkatan: [] } };
+      return { ok: true, email: st.profil.email, aktif: true, aktifMentee: true, anggota: db.anggota, mentor: db.mentor, kebutuhan: db.kebutuhan || null, peran: { admin: true, angkatan: [] } };
     }
     function antrean() {
       var daftar = db.antre.slice();
       if (db.anggota && db.anggota.status === 'menunggu') {
-        daftar.push({ email: st.profil.email, nama: db.anggota.nama, tahunLulus: db.anggota.tahunLulus, angkatan: angkatan(db.anggota.tahunLulus),
-          pekerjaan: db.mentor.pekerjaan, institusi: db.mentor.institusi, kota: db.mentor.kota, negara: db.mentor.negara, dibuat: db.anggota.dibuat });
+        var pm = db.mentor || {};
+        daftar.push({ email: st.profil.email, nama: db.anggota.nama, tahunLulus: db.anggota.tahunLulus, angkatan: angkatan(db.anggota.tahunLulus), mentor: !!db.mentor,
+          pekerjaan: pm.pekerjaan, institusi: pm.institusi, kota: pm.kota, negara: pm.negara, dibuat: db.anggota.dibuat });
       }
       return { ok: true, peran: { admin: true, angkatan: [] }, daftar: daftar };
     }
     if (aksi === 'saya') return saya();
-    if (aksi === 'daftar') {
+    if (aksi === 'simpanKebutuhan') { db.kebutuhan = { bidang: d.bidang, judul: d.judul.trim(), konteks: d.konteks.trim() }; simpan(); return saya(); }
+    if (aksi === 'hapusKebutuhan') { db.kebutuhan = null; simpan(); return saya(); }
+    if (aksi === 'daftar' || aksi === 'daftarMentee') {
       var kini = new Date().toISOString();
-      var lama = db.anggota;
+      var lama = db.anggota, mentorLama = db.mentor;
       var status = !lama || lama.status === 'ditolak' || lama.tahunLulus !== d.tahunLulus ? 'menunggu' : lama.status;
       db.anggota = { nama: d.nama.trim(), tahunLulus: d.tahunLulus, angkatan: angkatan(d.tahunLulus), status: status, dibuat: (lama && lama.dibuat) || kini, alasanTolak: '' };
-      db.mentor = {
+      if (aksi === 'daftar') db.mentor = {
         kota: d.kota.trim(), negara: d.negara.trim(), zonaWaktu: d.zonaWaktu, pekerjaan: d.pekerjaan.trim(), institusi: d.institusi.trim(),
         jalur: d.jalur.trim(), bidang: d.bidang, bisaBantu: d.bisaBantu.trim(), kuota: d.kuota,
         ketersediaan: d.ketersediaan.slice().sort(function (x, y) { return x.hari - y.hari || menit(x.mulai) - menit(y.mulai); }),
         tampilFoto: d.tampilFoto, foto: '', diperbarui: kini
       };
       simpan();
-      var r = saya(); r.baru = !lama; return r;
+      var r = saya(); r.baru = aksi === 'daftar' ? !mentorLama : !lama; return r;
     }
-    if (aksi === 'hapus') { db.anggota = null; db.mentor = null; simpan(); return { ok: true, dihapus: true }; }
+    if (aksi === 'hapus') { db.anggota = null; db.mentor = null; db.kebutuhan = null; simpan(); return { ok: true, dihapus: true }; }
     if (aksi === 'antrean') return antrean();
     if (aksi === 'verifikasi') {
       if (d.keputusan === 'tolak' && String(d.alasan || '').length < 5) return { ok: false, pesan: 'Tulis alasan singkat penolakan (minimal 5 huruf).', kolom: ['alasan'] };
-      if (sama(d.email, st.profil.email) && db.anggota) {
-        db.anggota.status = d.keputusan === 'setuju' ? 'terverifikasi' : 'ditolak';
-        db.anggota.alasanTolak = d.keputusan === 'tolak' ? d.alasan : '';
-      } else {
-        db.antre = db.antre.filter(function (x) { return !sama(x.email, d.email); });
-      }
+      (d.emails || [d.email]).forEach(function (email) {
+        if (sama(email, st.profil.email) && db.anggota) {
+          db.anggota.status = d.keputusan === 'setuju' ? 'terverifikasi' : 'ditolak';
+          db.anggota.alasanTolak = d.keputusan === 'tolak' ? d.alasan : '';
+        } else {
+          db.antre = db.antre.filter(function (x) { return !sama(x.email, email); });
+        }
+      });
       simpan();
       return antrean();
     }

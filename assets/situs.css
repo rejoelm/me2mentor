@@ -2,8 +2,8 @@
 .daftar{display:grid;gap:var(--ruang-5);padding-bottom:var(--ruang-7)}
 .daftar>*{min-width:0;width:100%;max-width:40rem}
 .daftar .pembuka{padding-bottom:0}
-.masuk,#v-status{display:grid;gap:var(--ruang-4);justify-items:start}
-#v-status>.pesan,#v-status>.kartu{width:100%;max-width:40rem}
+.masuk{display:grid;gap:var(--ruang-4);justify-items:start}
+#v-status{display:grid}
 #v-form .babak:first-of-type{margin-top:var(--ruang-6)}
 #v-form>.aksi-grup{margin-top:var(--ruang-6)}
 #v-antrean{margin-top:var(--ruang-7)}
@@ -18,3 +18,22 @@
 .mm-slot .isian{width:auto}
 .mm-antre{display:grid;gap:var(--ruang-3);padding:var(--ruang-4);border-radius:var(--radius-m);background:var(--latar-2)}
 .antre-id{display:grid;gap:2px}
+.peran-grup{display:grid;gap:var(--ruang-3)}
+.peran{display:flex;align-items:flex-end;gap:var(--ruang-4);width:100%;padding:var(--ruang-4) var(--ruang-4) 0;border:0;border-radius:var(--radius-l);background:var(--latar-2);color:var(--tinta);font:inherit;min-height:6.75rem;text-align:left;cursor:pointer;touch-action:manipulation;transition:transform 350ms var(--pegas),background-color 150ms linear}
+.peran:active{transform:scale(.985);transition-duration:80ms}
+@media (hover:hover){.peran:not(:disabled):hover{background:var(--garis)}}
+.peran:disabled{color:var(--tinta-2);cursor:not-allowed;transform:none}
+.peran .lengkung.mentee{margin-inline:.5625rem}
+.peran-teks{display:grid;gap:var(--ruang-1);align-self:center;padding-bottom:var(--ruang-4)}
+.peran-teks span{color:var(--tinta-2);line-height:1.5}
+#v-peran .bantu,#v-mentee>.bantu{margin-bottom:var(--ruang-5)}
+#v-status{gap:var(--ruang-7)}
+#v-status>*{width:100%}
+#v-status .babak{margin:0}
+#v-status .aksi-grup{margin-top:var(--ruang-4)}
+.butuh-kartu{display:grid;gap:var(--ruang-3);box-shadow:none;background:var(--latar-2)}
+.butuh-kartu p{overflow-wrap:anywhere;white-space:pre-line}
+.antrean-alat{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--ruang-3);margin-bottom:var(--ruang-3)}
+.mm-antre>.centang{align-items:flex-start}
+.mm-antre>.centang b{display:block}
+@media (prefers-reduced-motion:reduce){.peran{transition:none}.peran:active{transform:none}}

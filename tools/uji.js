@@ -70,8 +70,10 @@ function lingkungan() {
     Utilities: {
       DigestAlgorithm: { SHA_256: 'sha256' }, Charset: { UTF_8: 'utf8' },
       computeDigest: (alg, s) => Array.from(crypto.createHash('sha256').update(String(s)).digest()),
+      getUuid: () => crypto.randomUUID(),
       base64EncodeWebSafe: b => Buffer.from(b.map(x => x & 255)).toString('base64url')
     },
+    ScriptApp: (() => { const semua = []; const buat = f => { const b = { timeBased: () => b, everyDays: () => b, atHour: () => b, nearMinute: () => b, inTimezone: () => b, create: () => { semua.push({ getHandlerFunction: () => f }); } }; return b; }; return { getProjectTriggers: () => semua, newTrigger: buat }; })(),
     CalendarApp: { createCalendar: () => ({ getId: () => 'kalender-me2mentor@group.calendar.google.com' }) },
     Logger: { log: () => {} },
     Date, JSON, Math, Number, String, Array, Object, Error, isNaN, encodeURIComponent, decodeURIComponent
@@ -98,7 +100,7 @@ function dataSah(lebih) {
     bidang: ['Kedokteran dan kesehatan', 'Studi lanjut dan beasiswa luar negeri'],
     bisaBantu: 'Persiapan masuk FK dan memilih tempat internsip.', kuota: 2,
     ketersediaan: [{ hari: 2, mulai: '19:00', selesai: '21:00' }, { hari: 6, mulai: '09:00', selesai: '10:30' }],
-    tampilFoto: true, setujuKodeEtik: true, setujuPrivasi: true
+    tampilFoto: true, usia18: true, setujuKodeEtik: true, setujuPrivasi: true
   }, lebih || {});
 }
 
@@ -128,7 +130,8 @@ function jalankan() {
     props.ADMIN_EMAILS = 'Admin@Gmail.com, admin2@gmail.com';
     ctx.setup();
     ctx.setup(); // aman dijalankan ulang
-    ['Anggota', 'Mentor', 'Peran', 'DaftarAlumni', 'Log'].forEach(n => assert.ok(ss.getSheetByName(n), n));
+    assert.strictEqual(ctx.ScriptApp.getProjectTriggers().length, 1);
+    ['Anggota', 'Mentor', 'Kebutuhan', 'Peran', 'DaftarAlumni', 'Log'].forEach(n => assert.ok(ss.getSheetByName(n), n));
     assert.strictEqual(ss.getSheetByName('Sheet1'), null);
     assert.strictEqual(ss.getSheetByName('Peran').getLastRow(), 3);
     assert.ok(props.CALENDAR_ID);
@@ -155,7 +158,7 @@ function jalankan() {
   uji('isian kosong ditolak dengan daftar kolom', () => {
     const r = post('daftar', tA, {});
     assert.strictEqual(r.ok, false); assert.strictEqual(r.kode, 'validasi');
-    ['nama', 'tahunLulus', 'kota', 'negara', 'zonaWaktu', 'pekerjaan', 'jalur', 'bidang', 'bisaBantu', 'kuota', 'ketersediaan', 'setujuKodeEtik', 'setujuPrivasi']
+    ['nama', 'tahunLulus', 'kota', 'negara', 'zonaWaktu', 'pekerjaan', 'jalur', 'bidang', 'bisaBantu', 'kuota', 'ketersediaan', 'usia18', 'setujuKodeEtik', 'setujuPrivasi']
       .forEach(k => assert.ok(r.kolom.includes(k), k));
     assert.ok(!r.kolom.includes('institusi'));
   });
@@ -176,7 +179,7 @@ function jalankan() {
     assert.deepStrictEqual(post('daftar', tA, dataSah({ zonaWaktu: 'bukan zona' })).kolom, ['zonaWaktu']);
   });
   
-  uji('pendaftaran sah: menunggu verifikasi, admin dikabari karena angkatan belum punya verifikator', () => {
+  uji('pendaftaran sah: menunggu verifikasi, tanpa email seketika', () => {
     outbox.length = 0;
     const r = post('daftar', tA, dataSah({ pekerjaan: '=HYPERLINK("http://jahat")' }));
     assert.strictEqual(r.ok, true, r.pesan); assert.strictEqual(r.baru, true);
@@ -184,8 +187,7 @@ function jalankan() {
     assert.deepStrictEqual(r.mentor.bidang, ['Kedokteran dan kesehatan', 'Studi lanjut dan beasiswa luar negeri']);
     assert.strictEqual(r.mentor.ketersediaan.length, 2); assert.strictEqual(r.mentor.ketersediaan[0].hari, 2);
     assert.strictEqual(r.mentor.foto, 'https://lh3.googleusercontent.com/a/abc123=s96-c');
-    assert.strictEqual(outbox.length, 1); assert.strictEqual(outbox[0].to, 'admin@gmail.com,admin2@gmail.com');
-    assert.ok(/Angkatan IV/.test(outbox[0].subject));
+    assert.strictEqual(outbox.length, 0);
   });
   
   uji('teks berawalan = disimpan sebagai teks, bukan rumus', () => {
@@ -208,11 +210,19 @@ function jalankan() {
   ss.getSheetByName('DaftarAlumni').appendRow(['c@gmail.com', 2019, 'C']);
   const tB = token('b@gmail.com'), tC = token('c@gmail.com'), tD = token('d@gmail.com'), tV = token('v4@gmail.com'), tAdm = token('admin@gmail.com');
   
-  uji('angkatan yang punya verifikator: verifikator itu yang dikabari', () => {
+  uji('ringkasan harian: satu email per verifikator, admin hanya menerima angkatan tanpa verifikator', () => {
+    assert.strictEqual(post('daftar', tB, dataSah({ nama: 'Budi', tahunLulus: 2018 })).anggota.status, 'menunggu');
     outbox.length = 0;
-    const r = post('daftar', tB, dataSah({ nama: 'Budi', tahunLulus: 2018 }));
-    assert.strictEqual(r.anggota.status, 'menunggu');
-    assert.strictEqual(outbox.length, 1); assert.strictEqual(outbox[0].to, 'v4@gmail.com');
+    assert.strictEqual(ctx.ringkasanHarian(), 1);
+    assert.deepStrictEqual(outbox.map(o => o.to), ['v4@gmail.com']);
+    assert.ok(/^2 pendaftar/.test(outbox[0].subject)); assert.ok(/Rina Simanjuntak/.test(outbox[0].body) && /Budi/.test(outbox[0].body));
+    // lewat 3 hari: admin ikut dikabari
+    const ta = ss.getSheetByName('Anggota'), kol = ta.rows[0].indexOf('dibuat');
+    const asli = ta.rows[1][kol]; ta.rows[1][kol] = new Date(Date.now() - 4 * 864e5);
+    outbox.length = 0; ctx.ringkasanHarian();
+    assert.deepStrictEqual(outbox.map(o => o.to).sort(), ['admin2@gmail.com', 'admin@gmail.com', 'v4@gmail.com']);
+    assert.ok(/^1 pendaftar/.test(outbox.find(o => o.to === 'admin@gmail.com').subject));
+    ta.rows[1][kol] = asli;
   });
   
   uji('email ada di DaftarAlumni dengan tahun yang sama: langsung terverifikasi', () => {
@@ -258,7 +268,7 @@ function jalankan() {
     assert.strictEqual(post('daftar', tB, dataSah({ nama: 'Budi', tahunLulus: 2018 })).anggota.status, 'menunggu');
     assert.strictEqual(post('saya', tB).anggota.alasanTolak, '');
     assert.strictEqual(post('daftar', tA, dataSah({ tahunLulus: 2017 })).anggota.status, 'menunggu');
-    assert.strictEqual(outbox.length, 2);
+    assert.strictEqual(outbox.length, 0);
   });
   
   uji('pendaftaran ditutup: pendaftar baru ditolak, pendaftar lama tetap bisa mengubah profil', () => {
@@ -282,14 +292,85 @@ function jalankan() {
   });
   
   uji('kuota email habis: pendaftaran tetap tersimpan, kegagalan dicatat', () => {
-    L.setKuota(0); outbox.length = 0;
     const r = post('daftar', token('f@gmail.com'), dataSah({ nama: 'Fani', tahunLulus: 2021 }));
-    assert.strictEqual(r.ok, true); assert.strictEqual(outbox.length, 0);
+    assert.strictEqual(r.ok, true);
+    L.setKuota(0); outbox.length = 0;
+    assert.strictEqual(post('verifikasi', tAdm, { email: 'f@gmail.com', keputusan: 'setuju' }).ok, true);
+    assert.strictEqual(outbox.length, 0); assert.strictEqual(post('saya', token('f@gmail.com')).anggota.status, 'terverifikasi');
     const log = ss.getSheetByName('Log').rows;
     assert.ok(log.some(b => b[2] === 'email-gagal'));
     L.setKuota(100);
   });
   
+  // ---------- mentee ----------
+  const akun = lebih => Object.assign({ nama: 'Mira Hutapea', tahunLulus: 2024, zonaWaktu: 'Asia/Jakarta', usia18: true, setujuKodeEtik: true, setujuPrivasi: true }, lebih || {});
+  const butuh = lebih => Object.assign({ bidang: 'Pindah karier', judul: 'Lebih baik S2 dulu atau kerja dulu?', konteks: 'Baru lulus S1.' }, lebih || {});
+  const tM = token('mira@gmail.com');
+
+  uji('mentee: isian akun diperiksa, termasuk usia 18 tahun', () => {
+    assert.deepStrictEqual(post('daftarMentee', tM, {}).kolom, ['nama', 'tahunLulus', 'usia18', 'setujuKodeEtik', 'setujuPrivasi']);
+    assert.deepStrictEqual(post('daftarMentee', tM, akun({ usia18: false })).kolom, ['usia18']);
+    assert.strictEqual(post('saya', tM).anggota, null);
+  });
+
+  uji('mentee: kebutuhan hanya bisa ditulis setelah punya akun', () => {
+    assert.strictEqual(post('simpanKebutuhan', tM, butuh()).kode, 'tidak-ada');
+  });
+
+  uji('mentee: akun dibuat tanpa profil mentor dan masuk antrean', () => {
+    const r = post('daftarMentee', tM, akun());
+    assert.strictEqual(r.ok, true, r.pesan); assert.strictEqual(r.baru, true);
+    assert.strictEqual(r.anggota.status, 'menunggu'); assert.strictEqual(r.mentor, null); assert.strictEqual(r.kebutuhan, null);
+    const x = post('antrean', tAdm).daftar.find(d => d.email === 'mira@gmail.com');
+    assert.strictEqual(x.mentor, false); assert.strictEqual(x.nama, 'Mira Hutapea');
+    assert.ok(!('kebutuhan' in x));
+  });
+
+  uji('mentee: kebutuhan disimpan, diperbarui di baris yang sama, dan diperiksa', () => {
+    assert.deepStrictEqual(post('simpanKebutuhan', tM, { bidang: 'entah', judul: 'pendek' }).kolom, ['bidang', 'judul']);
+    assert.strictEqual(post('simpanKebutuhan', tM, butuh()).kebutuhan.bidang, 'Pindah karier');
+    const r = post('simpanKebutuhan', tM, butuh({ judul: '=1+1 apakah ini rumus?', konteks: 'x'.repeat(900) }));
+    assert.strictEqual(r.kebutuhan.judul, '=1+1 apakah ini rumus?'); assert.strictEqual(r.kebutuhan.konteks.length, 500);
+    assert.strictEqual(ss.getSheetByName('Kebutuhan').getLastRow(), 2);
+    assert.ok(ss.getSheetByName('Kebutuhan').mentah.includes("'=1+1 apakah ini rumus?"));
+    assert.strictEqual(post('hapusKebutuhan', tM).kebutuhan, null);
+    assert.strictEqual(post('simpanKebutuhan', tM, butuh()).ok, true);
+  });
+
+  uji('verifikasi beberapa sekaligus: semua atau tidak sama sekali, satu email per orang', () => {
+    ['h1', 'h2', 'h3'].forEach((n, i) => post('daftarMentee', token(n + '@gmail.com'), akun({ nama: 'Orang ' + n, tahunLulus: i < 2 ? 2018 : 2020 })));
+    outbox.length = 0;
+    assert.strictEqual(post('verifikasi', tV, { emails: ['h1@gmail.com', 'h3@gmail.com'], keputusan: 'setuju' }).kode, 'peran');
+    assert.strictEqual(post('saya', token('h1@gmail.com')).anggota.status, 'menunggu');
+    assert.strictEqual(post('verifikasi', tV, { emails: ['h1@gmail.com', 'h2@gmail.com'], keputusan: 'tolak', alasan: 'alasan' }).kode, 'validasi');
+    assert.strictEqual(post('verifikasi', tV, { emails: [], keputusan: 'setuju' }).kode, 'validasi');
+    const r = post('verifikasi', tV, { emails: ['h1@gmail.com', 'H1@gmail.com', 'h2@gmail.com'], keputusan: 'setuju' });
+    assert.strictEqual(r.diputuskan, 2); assert.deepStrictEqual(outbox.map(o => o.to), ['h1@gmail.com', 'h2@gmail.com']);
+    assert.ok(/memilih mentor/.test(outbox[0].body) && !/sebagai mentor/.test(outbox[0].body));
+  });
+
+  uji('mentee yang terverifikasi bisa jadi mentor tanpa verifikasi ulang, kebutuhannya tetap', () => {
+    post('verifikasi', tAdm, { email: 'mira@gmail.com', keputusan: 'setuju' });
+    const r = post('daftar', tM, dataSah({ nama: 'Mira Hutapea', tahunLulus: 2024 }));
+    assert.strictEqual(r.anggota.status, 'terverifikasi'); assert.strictEqual(r.baru, true);
+    assert.strictEqual(r.mentor.kuota, 2); assert.strictEqual(r.kebutuhan.bidang, 'Pindah karier');
+    assert.strictEqual(post('daftarMentee', tM, akun({ tahunLulus: 2023 })).anggota.status, 'menunggu');
+  });
+
+  uji('pendaftaran mentee bisa ditutup sendiri; mentor tetap buka', () => {
+    props.PENDAFTARAN_MENTEE = 'tidak';
+    const s = post('ping'); assert.strictEqual(s.aktif, true); assert.strictEqual(s.aktifMentee, false);
+    assert.strictEqual(post('daftarMentee', token('i@gmail.com'), akun()).kode, 'tutup');
+    assert.strictEqual(post('daftar', token('j@gmail.com'), dataSah()).ok, true);
+    props.PENDAFTARAN_MENTEE = 'ya';
+  });
+
+  uji('hapus akun ikut menghapus kebutuhan', () => {
+    post('hapus', tM);
+    assert.strictEqual(ss.getSheetByName('Kebutuhan').getLastRow(), 1);
+    assert.strictEqual(post('saya', tM).anggota, null);
+  });
+
   uji('batas 30 perubahan per jam per akun', () => {
     const t = token('g@gmail.com');
     let r;

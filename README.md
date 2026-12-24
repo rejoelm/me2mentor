@@ -3,7 +3,7 @@
 Me2Mentor: pertemuan mentor–mentee alumni SMA Unggul Del ("Kopi 30 Menit") lewat Google Meet. Program Del Folks, dipisah dari situs studi delfolks.org.
 
 - Situs statis, GitHub Pages, tanpa build. Domain di berkas `CNAME`.
-- Tahap 1 (dibuka 4 Januari 2027): pendaftaran mentor. Alumni masuk dengan Google, mengisi profil dan waktu kosong, lalu diverifikasi perwakilan angkatan.
+- Tahap 1 (dibuka 4 Januari 2027): pendaftaran alumni. Satu akun Google bisa menjadi mentee, mentor, atau keduanya. Mentee menulis satu kebutuhan, mentor mengisi profil dan waktu kosong, lalu perwakilan angkatan memverifikasi sekali.
 - Tahap 2 (pilot 1 Februari 2027): pencocokan, Papan Kebutuhan, dan undangan Google Meet.
 
 ## Halaman
@@ -11,7 +11,7 @@ Me2Mentor: pertemuan mentor–mentee alumni SMA Unggul Del ("Kopi 30 Menit") lew
 | Alamat | Berkas | Isi |
 | --- | --- | --- |
 | `/` | `index.html` | Tentang: cara kerja, sepuluh bidang, aturan singkat |
-| `/daftar` | `daftar.html` | Masuk dengan Google, profil mentor, status verifikasi, antrean verifikator |
+| `/daftar` | `daftar.html` | Masuk dengan Google, pilih peran, kebutuhan mentee, profil mentor, status verifikasi, antrean verifikator. `?sebagai=mentee` atau `?sebagai=mentor` melewati pilihan peran |
 | `/kode-etik` | `kode-etik.html` | Kode etik |
 | `/privasi` | `privasi.html` | Pemberitahuan privasi |
 
