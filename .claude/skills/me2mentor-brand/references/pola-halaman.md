@@ -64,7 +64,7 @@ Ikon selalu dari sprite, dan ikut warna teksnya:
 
 ```html
 <section class="wadah pembuka">
-  <h1 class="tampil">Satu kopi, satu keputusan.</h1>
+  <h1 class="tampil">Tanya alumni Del yang pernah mengalaminya</h1>
   <p class="pengantar">Satu atau dua kalimat.</p>
   <div class="aksi-grup"><a class="tombol" href="/daftar">Daftar jadi mentor</a><a class="tombol tenang" href="/kode-etik">Lihat kode etik</a></div>
 </section>

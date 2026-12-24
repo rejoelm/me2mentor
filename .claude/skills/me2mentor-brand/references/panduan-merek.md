@@ -17,6 +17,8 @@ Me2Mentor mempertemukan alumni SMA Unggul Del untuk satu obrolan 30 menit tentan
 - Tombol menyebut hasilnya: "Setujui", "Belum bisa", "Daftar jadi mentor". Jangan "OK" atau "Kirim".
 - Penolakan selalu netral: "Belum bisa", bukan "Ditolak". Jangan menyebut siapa yang salah.
 - Waktu ditulis "19.30 WIB", tanggal "Selasa, 9 Februari 2027".
+- Judul menyebut isi atau tindakannya: "Tanya alumni Del yang pernah mengalaminya". Hindari semboyan berpasangan seperti "Satu kopi, satu keputusan", yang bisa dipakai layanan mana pun.
+- Beri contoh nyata, misalnya pertanyaan yang benar-benar mungkin diajukan, bukan daftar kategori saja.
 - Tanpa emoji. Wajah pada logo sudah cukup ramah.
 - Nama layanan ditulis **Me2Mentor** di dalam kalimat dan **me2mentor** hanya di dalam logo.
 
@@ -52,6 +54,7 @@ Me2Mentor mempertemukan alumni SMA Unggul Del untuk satu obrolan 30 menit tentan
 
 ## Ikonografi
 
+- Ikon membantu memilih atau mengenali status. Jangan memasang ikon di setiap judul atau butir daftar hanya sebagai hiasan.
 - Pakai 30 ikon di `web/merek/ikon.svg`. Jangan mencampur dengan pustaka lain. Kalau ada kebutuhan baru, gambar dengan aturan yang sama.
 - Kotak 24, isi 20, garis 2, sambungan bulat, ujung garis rata. Ujung bulat hanya untuk mata.
 - Setiap lengkung adalah setengah lingkaran dengan kaki tegak, seperti pada logo.

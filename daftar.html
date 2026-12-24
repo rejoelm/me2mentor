@@ -17,9 +17,9 @@
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="/merek/font/PlusJakartaSans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/merek/token.css?v=20261225">
-<link rel="stylesheet" href="/merek/komponen.css?v=20261225">
-<link rel="stylesheet" href="/assets/situs.css?v=20261225">
+<link rel="stylesheet" href="/merek/token.css?v=20261226">
+<link rel="stylesheet" href="/merek/komponen.css?v=20261226">
+<link rel="stylesheet" href="/assets/situs.css?v=20261226">
 </head>
 <body>
 <a class="lompat" href="#isi">Langsung ke isi</a>
@@ -39,9 +39,15 @@
   <section class="pembuka" aria-labelledby="mm-judul">
     <h1 class="judul-1" id="mm-judul">Daftar Me2Mentor</h1>
     <p class="pengantar">Satu akun untuk mencari mentor, menjadi mentor, atau keduanya. Perwakilan angkatan memverifikasi paling lambat 3 hari.</p>
-    <p class="keterangan redup">Pendaftaran dibuka <span class="k-dibuka">4 Januari 2027</span>. Sesi pertama mulai <span class="k-pencocokan">1 Februari 2027</span>.</p>
+    <p class="keterangan redup">Pendaftaran dibuka <span class="k-dibuka">4 Januari 2027</span>.<br>Sesi pertama mulai <span class="k-pencocokan">1 Februari 2027</span>.</p>
+    <div id="mm-akun" class="akun" hidden>
+      <span class="lengkung mentor kecil" id="mm-akun-foto" aria-hidden="true"></span>
+      <span class="akun-teks"><b id="mm-akun-nama"></b><span id="mm-akun-email"></span></span>
+      <button type="button" class="tombol kedua" id="mm-keluar">Keluar</button>
+    </div>
   </section>
 
+  <div class="daftar-isi">
   <div id="mm-contoh" class="pesan" role="status" hidden><svg class="ikon" aria-hidden="true"><use href="/merek/ikon.svg#perhatian"/></svg>
     <p>Mode contoh. Data hanya tersimpan di peramban ini dan tidak dikirim ke mana pun. <a href="/daftar">Keluar dari mode contoh</a></p>
   </div>
@@ -60,20 +66,13 @@
 
   <p id="v-memuat" class="redup" role="status" hidden>Memuat</p>
 
-  <!-- Bar akun -->
-  <div id="mm-akun" class="akun" hidden>
-    <span class="lengkung mentor kecil" id="mm-akun-foto" aria-hidden="true"></span>
-    <span class="akun-teks"><b id="mm-akun-nama"></b><span id="mm-akun-email"></span></span>
-    <button type="button" class="tombol kedua" id="mm-keluar">Keluar</button>
-  </div>
-
   <!-- Pilih peran pertama -->
   <section id="v-peran" aria-labelledby="mm-peran-h" hidden>
-    <h2 class="judul-2" id="mm-peran-h" tabindex="-1">Mulai sebagai apa?</h2>
-    <p class="bantu">Pilih yang Anda butuhkan sekarang. Peran satunya bisa ditambah kapan saja dengan akun yang sama.</p>
+    <h2 class="judul-2" id="mm-peran-h" tabindex="-1">Mau mulai dari mana?</h2>
+    <p class="bantu">Peran satunya bisa ditambah kapan saja dengan akun yang sama.</p>
     <div class="peran-grup">
-      <button type="button" class="peran" id="mm-pilih-mentee"><span class="lengkung mentee"><svg class="ikon" aria-hidden="true"><use href="/merek/ikon.svg#cari"/></svg></span><span class="peran-teks"><b class="judul-3">Cari mentor</b><span>Ada keputusan yang ingin dibicarakan 30 menit. Daftarnya kurang dari satu menit.</span></span></button>
-      <button type="button" class="peran" id="mm-pilih-mentor"><span class="lengkung mentor"><svg class="ikon" aria-hidden="true"><use href="/merek/ikon.svg#kopi"/></svg></span><span class="peran-teks"><b class="judul-3">Jadi mentor</b><span>Berbagi pengalaman 1 sampai 4 sesi per bulan. Isi profil dan waktu kosong.</span></span></button>
+      <button type="button" class="peran" id="mm-pilih-mentee"><span class="lengkung mentee"><svg class="wajah" viewBox="0 0 24 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3 6Q6.5 0 10 6M14 6Q17.5 0 21 6"/></svg></span><span class="peran-teks"><b class="judul-3">Cari mentor</b><span>Ada satu hal yang ingin saya tanyakan.</span></span></button>
+      <button type="button" class="peran" id="mm-pilih-mentor"><span class="lengkung mentor"><svg class="wajah" viewBox="0 0 24 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3 6Q6.5 0 10 6M14 6Q17.5 0 21 6"/></svg></span><span class="peran-teks"><b class="judul-3">Jadi mentor</b><span>Saya bisa meluangkan 1 sampai 4 sesi per bulan.</span></span></button>
     </div>
     <p class="redup" id="mm-mentee-tutup" hidden>Pendaftaran mentee belum dibuka. Pendaftaran mentor sudah bisa.</p>
   </section>
@@ -120,7 +119,7 @@
     </div>
     <section class="babak" id="mm-butuh" aria-labelledby="mm-butuh-h">
       <h2 class="judul-2" id="mm-butuh-h" tabindex="-1">Yang ingin Anda bicarakan</h2>
-      <p class="bantu" id="mm-butuh-bantu">Tulis satu keputusan yang sedang Anda pikirkan. Isinya belum dilihat mentor sampai Anda sendiri mengirimnya mulai <span class="k-pencocokan">1 Februari 2027</span>.</p>
+      <p class="bantu" id="mm-butuh-bantu">Tulis satu hal yang sedang Anda timbang. Isinya belum dilihat mentor sampai Anda sendiri mengirimnya mulai <span class="k-pencocokan">1 Februari 2027</span>.</p>
       <div id="mm-butuh-kartu" class="kartu butuh-kartu" hidden></div>
       <div class="aksi-grup" id="mm-butuh-aksi" hidden>
         <button type="button" class="tombol kedua" id="mm-butuh-ubah">Ubah</button>
@@ -156,7 +155,7 @@
       <article id="mm-pratinjau" class="kartu kartu-mentor" aria-label="Pratinjau profil mentor"></article>
     </section>
     <section class="babak" aria-labelledby="mm-akun-h">
-      <h2 class="judul-2" id="mm-akun-h">Akun</h2>
+      <h2 class="judul-2" id="mm-akun-h">Pengaturan</h2>
       <p class="bantu" id="mm-ajak-mentor">Punya pengalaman yang bisa dibagikan? Anda bisa menjadi mentor dengan akun ini.</p>
       <div class="aksi-grup">
         <button type="button" class="tombol kedua" id="mm-jadi-mentor">Jadi mentor juga</button>
@@ -302,6 +301,7 @@
     <p class="galat" id="mm-antrean-galat" role="alert" hidden></p>
     <ul class="antrean" id="mm-antrean"></ul>
   </section>
+  </div>
 
 </div>
 </main>
@@ -311,7 +311,7 @@
   <a href="/privasi">Privasi</a>
   <a href="https://wa.me/6282213482048" target="_blank" rel="noopener">Narahubung: Rejoel Siagian (WhatsApp)</a>
 </div></footer>
-<script src="/assets/config.js?v=20261225"></script>
-<script src="/assets/me2mentor.js?v=20261225"></script>
+<script src="/assets/config.js?v=20261226"></script>
+<script src="/assets/me2mentor.js?v=20261226"></script>
 </body>
 </html>

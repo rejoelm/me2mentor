@@ -75,6 +75,7 @@
   function galat(pesan) { var g = $('mm-galat'); g.lastElementChild.textContent = pesan; g.hidden = !pesan; if (pesan) info(''); }
   function info(pesan) { var g = $('mm-info'); g.lastElementChild.textContent = pesan; g.hidden = !pesan; if (pesan) g.tabIndex = -1; }
   function tampil(ids) {
+    $('mm-judul').textContent = ids.indexOf('v-status') < 0 ? 'Daftar Me2Mentor' : 'Akun Anda';
     ['v-masuk', 'v-memuat', 'v-peran', 'v-mentee', 'v-status', 'v-form'].forEach(function (id) { $(id).hidden = ids.indexOf(id) < 0; });
   }
   var gerakHalus = !matchMedia('(prefers-reduced-motion: reduce)').matches;
