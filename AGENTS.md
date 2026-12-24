@@ -25,9 +25,9 @@ Baca skill merek di `.claude/skills/me2mentor-brand/SKILL.md` dan ikuti langkahn
 ## Sebelum commit
 
 ```bash
-node tools/uji.js
+node .claude/skills/verify/scripts/verifikasi.cjs
 python3 .claude/skills/me2mentor-brand/scripts/periksa.py .
 diff -r .claude/skills/me2mentor-brand/web/merek merek
 ```
 
-Uji backend harus lulus, pemeriksa merek tidak boleh menemukan SALAH, dan `diff` tidak boleh mengeluarkan apa pun. Lihat juga hasilnya di lebar 390px dan 1280px, tema terang dan gelap.
+Verifikasi harus berakhir `SEMUA LULUS` (uji backend dan pendaftaran mentor di peramban; lihat `.claude/skills/verify/SKILL.md`), pemeriksa merek tidak boleh menemukan SALAH, dan `diff` tidak boleh mengeluarkan apa pun. Buka juga tangkapan layarnya.
